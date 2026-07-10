@@ -339,7 +339,7 @@ $(eval $(call filter_Configuration_add_types,fcfg_langpack,fcfg_writer_types.xcu
 	writer_T602_Document \
 	writer_LotusWordPro_Document \
 	generic_Text \
-	writer_MIZI_Hwp_97 \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,writer_MIZI_Hwp_97) \
 	writer_StarOffice_XML_Writer_Template \
 	pdf_Portable_Document_Format \
 	writer8_template \
@@ -391,7 +391,7 @@ $(eval $(call filter_Configuration_add_filters,fcfg_langpack,fcfg_writer_filters
 	LotusWordPro \
 	Text \
 	Text__encoded_ \
-	writer_MIZI_Hwp_97 \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,writer_MIZI_Hwp_97) \
 	writer_StarOffice_XML_Writer_Template \
 	writer_pdf_Export\
 	writer8\
@@ -799,7 +799,7 @@ $(eval $(call filter_Configuration_add_types,fcfg_langpack,fcfg_impressgraphics_
 	eps_Encapsulated_PostScript \
 	gif_Graphics_Interchange \
 	graphic_HTML \
-	impress_CGM_Computer_Graphics_Metafile \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,impress_CGM_Computer_Graphics_Metafile) \
 	jpg_JPEG \
 	met_OS2_Metafile \
 	pbm_Portable_Bitmap \
@@ -820,7 +820,7 @@ $(eval $(call filter_Configuration_add_types,fcfg_langpack,fcfg_impressgraphics_
 ))
 
 $(eval $(call filter_Configuration_add_filters,fcfg_langpack,fcfg_impressgraphics_filters.xcu,filter/source/config/fragments/filters,\
-	CGM___Computer_Graphics_Metafile \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,CGM___Computer_Graphics_Metafile) \
 	impress_bmp_Export \
 	impress_emf_Export \
 	impress_eps_Export \

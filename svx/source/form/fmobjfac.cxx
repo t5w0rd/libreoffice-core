@@ -36,13 +36,16 @@
 #include <svx/svxids.hrc>
 #include <tbxform.hxx>
 
+#if !defined(SOFFICE_LITE_RUNTIME)
 #include <tabwin.hxx>
 #include <fmexpl.hxx>
 #include <filtnav.hxx>
 
-#include <fmprop.hxx>
 #include <fmPropBrw.hxx>
 #include <datanavi.hxx>
+#endif
+
+#include <fmprop.hxx>
 
 using namespace ::com::sun::star::uno;
 using namespace ::com::sun::star::beans;
@@ -58,6 +61,7 @@ FmFormObjFactory::FmFormObjFactory()
     SdrObjFactory::InsertMakeObjectHdl(LINK(this, FmFormObjFactory, MakeObject));
 
 
+#if !defined(SOFFICE_LITE_RUNTIME)
     // register the configuration css::frame::Controller and the NavigationBar
     SvxFmTbxCtlAbsRec::RegisterControl( SID_FM_RECORD_ABSOLUTE );
     SvxFmTbxCtlRecText::RegisterControl( SID_FM_RECORD_TEXT );
@@ -79,6 +83,7 @@ FmFormObjFactory::FmFormObjFactory()
     FmFormShell::RegisterInterface();
 
     ImplSmartRegisterUnoServices();
+#endif
     bInit = true;
 }
 

@@ -19,6 +19,8 @@
 
 $(eval $(call gb_Module_Module,writerperfect))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
+
 $(eval $(call gb_Module_add_targets,writerperfect,\
     $(if $(ENABLE_WASM_STRIP_BASIC_DRAW_MATH_IMPRESS),, \
 	Library_wpftdraw \
@@ -61,4 +63,6 @@ $(eval $(call gb_Module_add_uicheck_targets,writerperfect,\
 $(eval $(call gb_Module_add_screenshot_targets,writerperfect,\
     CppunitTest_writerperfect_dialogs_test \
 ))
+
+endif
 # vim: set noet sw=4 ts=4:

@@ -175,6 +175,7 @@ $(eval $(call gb_Helper_register_executables_for_install,OOO,brand, \
 	$(call gb_Helper_optional,FUZZERS,zipfuzzer) \
 	$(call gb_Helper_optional,FUZZERS,svgfuzzer) \
 	soffice_bin \
+	soffice_lite \
     $(call gb_CondExeUnopkg, \
         unopkg_bin \
         $(if $(filter WNT,$(OS)), \
@@ -269,21 +270,23 @@ $(eval $(call gb_Helper_register_executables_for_install,UREBIN,ure,\
     $(call gb_CondExeUno,uno) \
 ))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,base, \
 	abp \
 	dbp \
 	dbu \
 ))
+endif
 
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,calc, \
 	analysis \
-	$(call gb_Helper_optional,DBCONNECTIVITY,calc) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY,calc)) \
 	date \
 	pricing \
 	sc \
 	scd \
 	scfilt \
-	wpftcalc \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,wpftcalc) \
 	solver \
 	$(call gb_Helper_optional,SCRIPTING,vbaobj) \
 ))
@@ -294,14 +297,14 @@ $(eval $(call gb_Helper_register_plugins_for_install,OOOLIBS,calc, \
 
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,graphicfilter, \
 	svgfilter \
-	wpftdraw \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,wpftdraw) \
 	graphicfilter \
 ))
 
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,impress, \
 	animcore \
-	PresentationMinimizer \
-	wpftimpress \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,PresentationMinimizer) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,wpftimpress) \
 ))
 
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,onlineupdate, \
@@ -346,7 +349,7 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,math, \
 ))
 
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ogltrans, \
-	OGLTrans \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,OGLTrans) \
 ))
 
 ifeq ($(OS),EMSCRIPTEN)
@@ -362,7 +365,7 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 	canvasfactory \
 	cppcanvas \
 	$(if $(filter WNT,$(OS)),directx9canvas) \
-	$(if $(ENABLE_OPENGL_CANVAS),oglcanvas) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(ENABLE_OPENGL_CANVAS),oglcanvas)) \
 	$(if $(filter WNT,$(OS)),gdipluscanvas) \
 	simplecanvas \
 	vclcanvas \
@@ -376,6 +379,7 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 endif
 
 ifneq ($(ENABLE_WASM_STRIP_HUNSPELL),TRUE)
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 	hyphen \
 	lnth \
@@ -385,10 +389,11 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 	) \
 ))
 endif
+endif
 
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
     avmedia \
-	$(if $(ENABLE_CURL),LanguageTool) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(ENABLE_CURL),LanguageTool)) \
     $(call gb_Helper_optional,AVMEDIA, \
 	$(if $(filter MACOSX,$(OS)),\
 		avmediaMacAVF \
@@ -399,21 +404,21 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 		basprov \
 	) \
 	basegfx \
-	bib \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,bib) \
 	chart2 \
 	chart2api \
 	$(call gb_Helper_optional,OPENCL,clew) \
 	$(if $(filter $(OS),WNT),,cmdmail) \
 	configmgr \
 	ctl \
-	dba \
-	dbahsql \
-	$(call gb_Helper_optional,DBCONNECTIVITY, \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,dba) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,dbahsql) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY, \
 		dbase \
-		dbaxml) \
-	dbtools \
+		dbaxml)) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,dbtools) \
 	deploymentmisc \
-	$(if $(filter-out MACOSX WNT,$(OS)),desktopbe1) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter-out MACOSX WNT,$(OS)),desktopbe1)) \
 	$(call gb_Helper_optional,SCRIPTING,dlgprov) \
 	docmodel \
 	drawinglayercore \
@@ -422,11 +427,11 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 	$(if $(ENABLE_EMBINDTEST_UNO),embindtest) \
 	$(if $(filter WNT,$(OS)),emser) \
 	evtatt \
-	$(call gb_Helper_optional,DBCONNECTIVITY, \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY, \
 		flat \
-		file) \
+		file)) \
 	filterconfig \
-	fps_office \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,fps_office) \
 	for \
 	forui \
 	frm \
@@ -435,7 +440,7 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
     $(call gb_Helper_optionals_or,HELPTOOLS XMLHELP,helplinker) \
 	i18npool \
 	i18nsearch \
-	$(if $(ENABLE_JAVA),jdbc) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(ENABLE_JAVA),jdbc)) \
 	$(if $(ENABLE_QUICKJS),jsuno) \
 	$(if $(filter WNT,$(OS)),jumplist) \
 	$(if $(ENABLE_LDAP),ldapbe2) \
@@ -444,30 +449,30 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 	log \
 	lng \
 	$(call gb_Helper_optional,SCRIPTING,$(if $(ENABLE_QUICKJS),jsprov)) \
-	$(if $(filter $(OS),MACOSX),macbe1) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter $(OS),MACOSX),macbe1)) \
 	$(if $(MERGELIBS),merged) \
 	migrationoo2 \
 	migrationoo3 \
-	mozbootstrap \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,mozbootstrap) \
 	msfilter \
 	$(call gb_Helper_optional,SCRIPTING,msforms) \
 	mtfrenderer \
-	$(call gb_Helper_optional,DBCONNECTIVITY,mysql_jdbc) \
-	$(call gb_Helper_optional,MARIADBC,$(call gb_Helper_optional,DBCONNECTIVITY,mysqlc)) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY,mysql_jdbc)) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,MARIADBC,$(call gb_Helper_optional,DBCONNECTIVITY,mysqlc))) \
 	numbertext \
-	odbc \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,odbc) \
 	odfflatxml \
-	offacc \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,offacc) \
 	oox \
 	$(call gb_Helper_optional,OPENCL,opencl) \
 	passwordcontainer \
-	pcr \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,pcr) \
 	pdffilter \
 	$(if $(ENABLE_RUST_UNO),rust_uno-cpp) \
 	$(call gb_Helper_optional,SCRIPTING,protocolhandler) \
 	sax \
 	sb \
-	$(call gb_Helper_optional,DBCONNECTIVITY,sdbt) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY,sdbt)) \
 	scn \
 	sd \
 	sdd \
@@ -505,7 +510,7 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 		vbahelper \
 	) \
 	vcl \
-	writerperfect \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,writerperfect) \
 	xmlscript \
 	xmlfa \
 	xmlfd \
@@ -517,13 +522,13 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 		ado \
 		oleautobridge \
 		smplmail \
-		wininetbe1 \
+		$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,wininetbe1) \
 	) \
 	$(if $(filter $(OS),MACOSX), \
 		$(if $(ENABLE_MACOSX_SANDBOX),, \
 			AppleRemote \
 		) \
-		fps_aqua \
+		$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,fps_aqua) \
 	) \
 ))
 
@@ -562,21 +567,23 @@ $(eval $(call gb_Helper_register_libraries_for_install,PLAINLIBS_OOO,python, \
 	$(if $(filter-out WNT,$(OS)),pyuno_wrapper) \
 ))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,reportbuilder, \
 	rpt \
 	rptui \
 ))
+endif
 
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,writer, \
-	hwp \
-	$(if $(ENABLE_LWP),lwpft) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,hwp) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(ENABLE_LWP),lwpft)) \
 	msword \
 	swd \
-	t602filter \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,t602filter) \
 	$(call gb_Helper_optional,SCRIPTING,vbaswobj) \
-	wpftwriter \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,wpftwriter) \
 	sw_writerfilter \
-	$(call gb_Helper_optional,DBCONNECTIVITY,writer) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY,writer)) \
 ))
 
 $(eval $(call gb_Helper_register_plugins_for_install,OOOLIBS,writer, \
@@ -679,12 +686,12 @@ $(eval $(call gb_Helper_register_libraries_for_install,PLAINLIBS_OOO,ooo, \
     ) \
 	cached1 \
 	comphelper \
-	$(call gb_Helper_optional,DBCONNECTIVITY,dbpool2) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY,dbpool2)) \
 	$(call gb_Helper_optional,BREAKPAD,crashreport) \
-	deployment \
-	deploymentgui \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,deployment) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,deploymentgui) \
 	embobj \
-	$(if $(ENABLE_JAVA),hsqldb) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(ENABLE_JAVA),hsqldb)) \
 	i18nutil \
 	$(if $(and $(ENABLE_GTK3), $(filter LINUX %BSD SOLARIS,$(OS))), libreofficekitgtk) \
 	$(if $(and $(ENABLE_GTKTILEDVIEWER), $(filter WNT,$(OS))), libreofficekitgtk) \
@@ -694,26 +701,26 @@ $(eval $(call gb_Helper_register_libraries_for_install,PLAINLIBS_OOO,ooo, \
 	emboleobj \
 	package2 \
 	$(call gb_Helper_optional,SCRIPTING,scriptframe) \
-	sdbc2 \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sdbc2) \
 	sofficeapp \
 	srtrs1 \
 	ucb1 \
 	ucbhelper \
 	$(if $(WITH_WEBDAV),ucpdav1) \
 	ucpfile1 \
-    $(call gb_Helper_optional,XMLHELP,ucpchelp1) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,XMLHELP,ucpchelp1)) \
 	ucphier1 \
 	ucppkg1 \
     $(call gb_CondExeUnopkg,unopkgapp) \
 	xmlsecurity \
 	xsec_xmlsec \
 	xstor \
-	$(if $(filter $(OS),MACOSX), \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter $(OS),MACOSX), \
 		macab1 \
 		macabdrv1 \
-	) \
+	)) \
 	$(if $(filter WNT,$(OS)), \
-		fps \
+		$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,fps) \
 		inprocserv \
 		UAccCOM \
 	) \
@@ -800,7 +807,7 @@ $(eval $(call gb_Helper_register_jars_for_install,URE,ure, \
 $(eval $(call gb_Helper_register_jars_for_install,OOO,ooo, \
 	ScriptFramework \
 	ScriptProviderForJava \
-	commonwizards \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,commonwizards) \
 	form \
 	$(if $(filter-out MACOSX,$(OS)),officebean) \
 	query \
@@ -812,8 +819,8 @@ $(eval $(call gb_Helper_register_jars_for_install,OOO,ooo, \
 ))
 
 $(eval $(call gb_Helper_register_jars_for_install,OOO,reportbuilder, \
-	reportbuilder \
-	reportbuilderwizard \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,reportbuilder) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,reportbuilderwizard) \
 ))
 
 ifneq ($(ENABLE_SCRIPTING_BEANSHELL),)
@@ -989,7 +996,7 @@ $(eval $(call gb_Helper_register_packages_for_install,ooo,\
 	$(if $(filter $(OS),MACOSX),vcl_osxres) \
 	xmloff_dtd \
 	xmlscript_dtd \
-    $(call gb_Helper_optional,XMLHELP,xmlhelp_helpxsl) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,XMLHELP,xmlhelp_helpxsl)) \
 	$(if $(ENABLE_JAVA),\
 		scripting_java \
 		scripting_java_jars \
@@ -998,25 +1005,27 @@ $(eval $(call gb_Helper_register_packages_for_install,ooo,\
 	) \
 	$(call gb_Helper_optional,SCRIPTING,scripting_scriptbindinglib) \
 	$(if $(filter $(OS),MACOSX),sysui_osxicons) \
-	wizards_basicshare \
-	wizards_basicsrvaccess2base \
-	wizards_basicsrvdepot \
-	wizards_basicsrvgimmicks \
-	wizards_basicsrvimport \
-	wizards_basicsrvform \
-	wizards_basicsrvscriptforge \
-	wizards_basicsrvsfdatabases \
-	wizards_basicsrvsfdialogs \
-	wizards_basicsrvsfdocuments \
-	wizards_basicsrvsfunittests \
-	wizards_basicsrvsfwidgets \
-	wizards_basicsrvstandard \
-	wizards_basicsrvtemplate \
-	wizards_basicsrvtools \
-	wizards_basicsrvtutorials \
-	wizards_basicusr \
-	wizards_properties \
-	wizards_wizardshare \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),, \
+		wizards_basicshare \
+		wizards_basicsrvaccess2base \
+		wizards_basicsrvdepot \
+		wizards_basicsrvgimmicks \
+		wizards_basicsrvimport \
+		wizards_basicsrvform \
+		wizards_basicsrvscriptforge \
+		wizards_basicsrvsfdatabases \
+		wizards_basicsrvsfdialogs \
+		wizards_basicsrvsfdocuments \
+		wizards_basicsrvsfunittests \
+		wizards_basicsrvsfwidgets \
+		wizards_basicsrvstandard \
+		wizards_basicsrvtemplate \
+		wizards_basicsrvtools \
+		wizards_basicsrvtutorials \
+		wizards_basicusr \
+		wizards_properties \
+		wizards_wizardshare \
+	) \
 	toolbarmode_images \
 	vcl_theme_definitions \
 	$(if $(filter WNT,$(OS)), \
@@ -1025,10 +1034,10 @@ $(eval $(call gb_Helper_register_packages_for_install,ooo,\
 	$(if $(filter SKIA,$(BUILD_TYPE)), \
 		vcl_skia_denylist ) \
 	$(if $(DISABLE_PYTHON),, \
-		Pyuno/commonwizards \
-		Pyuno/fax \
-		Pyuno/letter \
-		Pyuno/agenda \
+		$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,Pyuno/commonwizards) \
+		$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,Pyuno/fax) \
+		$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,Pyuno/letter) \
+		$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,Pyuno/agenda) \
 		Pyuno/mailmerge \
 	) \
 	sfx2_classification \
@@ -1051,8 +1060,6 @@ $(eval $(call gb_Helper_register_packages_for_install,ooo,\
 
 $(eval $(call gb_Helper_register_packages_for_install,ooo_fonts,\
 	extras_fonts \
-	$(if $(USING_X11)$(DISABLE_GUI)$(filter FONTCONFIG,$(BUILD_TYPE))$(filter ANDROID EMSCRIPTEN,$(OS)), \
-		postprocess_fontconfig) \
 	$(call gb_Helper_optional,MORE_FONTS,\
 		fonts_alef \
 		fonts_amiri \
@@ -1090,6 +1097,11 @@ $(eval $(call gb_Helper_register_packages_for_install,ooo_fonts,\
 	) \
 ))
 
+$(eval $(call gb_Helper_register_packages_for_install,ooo,\
+	$(if $(USE_HEADLESS_CODE)$(USING_X11)$(DISABLE_GUI)$(filter ANDROID EMSCRIPTEN,$(OS)), \
+		postprocess_fontconfig) \
+))
+
 $(eval $(call gb_Helper_register_packages_for_install,ooo_images,\
 	postprocess_images \
 	$(call gb_Helper_optional,HELP,helpcontent2_helpimages) \
@@ -1102,12 +1114,12 @@ $(eval $(call gb_Helper_register_packages_for_install,ogltrans,\
 
 ifneq ($(ENABLE_POPPLER),)
 $(eval $(call gb_Helper_register_packages_for_install,pdfimport, \
-	sdext_pdfimport_pdf \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sdext_pdfimport_pdf) \
 ))
 endif
 
 $(eval $(call gb_Helper_register_packages_for_install,reportbuilder,\
-	reportbuilder_templates \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,reportbuilder_templates) \
 ))
 
 $(eval $(call gb_Helper_register_packages_for_install,xsltfilter,\
@@ -1200,23 +1212,23 @@ $(eval $(call gb_Helper_register_mos,\
 	chart \
 	cnr \
 	cui \
-	dba \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,dba) \
 	dkt \
 	editeng \
 	flt \
 	for \
-	$(call gb_Helper_optional,DESKTOP,fps) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DESKTOP,fps)) \
 	frm \
 	fwk \
 	oox \
-	pcr \
-	rpt \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,pcr) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,rpt) \
 	$(call gb_Helper_optional,SCRIPTING,sb) \
 	sc \
 	sca \
 	scc \
 	sd \
-	sdext \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sdext) \
 	sfx \
 	shell \
 	sm \
@@ -1244,7 +1256,7 @@ $(eval $(call gb_Helper_register_uiconfigs,\
 	editeng \
 	filter \
 	formula \
-	fps \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,fps) \
 	libreofficekit \
 	$(call gb_Helper_optional,SCRIPTING,modules/BasicIDE) \
 	$(call gb_Helper_optional,DBCONNECTIVITY,\
@@ -1279,7 +1291,7 @@ $(eval $(call gb_Helper_register_uiconfigs,\
 	svx \
 	uui \
 	vcl \
-	writerperfect \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,writerperfect) \
 	$(if $(ENABLE_NSS)$(ENABLE_OPENSSL),xmlsec) \
 ))
 

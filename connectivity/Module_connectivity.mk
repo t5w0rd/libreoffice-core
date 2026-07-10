@@ -10,11 +10,14 @@
 
 $(eval $(call gb_Module_Module,connectivity))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_targets,connectivity,\
 	Library_dbtools \
 ))
+endif
 
 ifneq (,$(filter DBCONNECTIVITY,$(BUILD_TYPE)))
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 
 $(eval $(call gb_Module_add_targets,connectivity,\
 	Configuration_calc \
@@ -105,14 +108,19 @@ $(eval $(call gb_Module_add_targets,connectivity,\
 ))
 endif
 
+endif # !SOFFICE_LITE_RUNTIME
+
 ifneq (,$(filter DESKTOP,$(BUILD_TYPE)))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_targets,connectivity,\
 	Library_mozbootstrap \
 ))
+endif
 
 endif
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 ifneq ($(filter QADEVOOO,$(BUILD_TYPE)),)
 $(eval $(call gb_Module_add_subsequentcheck_targets,connectivity,\
 	Jar_ConnectivityTools \
@@ -127,6 +135,7 @@ $(eval $(call gb_Module_add_check_targets,connectivity,\
 	CppunitTest_connectivity_commontools \
 	CppunitTest_connectivity_sharedresources \
 ))
+endif
 
 endif # DBCONNECTIVITY
 

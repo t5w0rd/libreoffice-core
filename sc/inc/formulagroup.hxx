@@ -16,7 +16,7 @@
 #include "types.hxx"
 #include "stlalgorithm.hxx"
 
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opencl/platforminfo.hxx>
 #endif
 
@@ -133,7 +133,7 @@ protected:
 
 public:
     static FormulaGroupInterpreter *getStatic();
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
     static void fillOpenCLInfo(std::vector<OpenCLPlatformInfo>& rPlatforms);
     static bool switchOpenCLDevice(std::u16string_view rDeviceId, bool bAutoSelect, bool bForceEvaluation = false);
     // This is intended to be called from opencl-test.cxx only

@@ -31,7 +31,9 @@
 #include <sfx2/toolbarids.hxx>
 #include <svx/svdotext.hxx>
 #include <svx/sdooitm.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <svx/chinese_translation_unodialog.hxx>
+#endif
 #include <editeng/editeng.hxx>
 #include <editeng/editview.hxx>
 #include <editeng/eeitem.hxx>
@@ -281,12 +283,15 @@ void SwDrawTextShell::ExecDrawLingu(SfxRequest const &rReq)
         break;
 
     case SID_HANGUL_HANJA_CONVERSION:
+#ifndef SOFFICE_LITE_RUNTIME
         pOutlinerView->StartTextConversion(rReq.GetFrameWeld(),
                 LANGUAGE_KOREAN, LANGUAGE_KOREAN, nullptr,
                 i18n::TextConversionOption::CHARACTER_BY_CHARACTER, true, false);
+#endif
         break;
 
     case SID_CHINESE_CONVERSION:
+#ifndef SOFFICE_LITE_RUNTIME
         {
             //open ChineseTranslationDialog
             rtl::Reference<textconversiondlgs::ChineseTranslation_UnoDialog> xDialog(new textconversiondlgs::ChineseTranslation_UnoDialog({}));
@@ -309,6 +314,7 @@ void SwDrawTextShell::ExecDrawLingu(SfxRequest const &rReq)
                 pOutlinerView->StartTextConversion(rReq.GetFrameWeld(), nSourceLang, nTargetLang, &aTargetFont, nOptions, false, false);
             }
         }
+#endif
         break;
 
     default:

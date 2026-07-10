@@ -19,6 +19,8 @@
 
 $(eval $(call gb_Module_Module,wizards))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
+
 $(eval $(call gb_Module_add_targets,wizards,\
 	CustomTarget_share \
 	CustomTarget_wizards \
@@ -60,6 +62,8 @@ $(eval $(call gb_Module_add_targets,wizards,\
 	Jar_reportbuilder \
 	Jar_table \
 ))
+endif
+
 endif
 
 # vim: set noet sw=4 ts=4:

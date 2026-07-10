@@ -17,7 +17,9 @@ $(eval $(call gb_Library_set_include,uui,\
 $(eval $(call gb_Library_set_componentfile,uui,uui/util/uui,services))
 
 $(eval $(call gb_Library_use_external,uui,boost_headers))
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Library_use_external,uui,curl))
+endif
 
 $(eval $(call gb_Library_use_custom_headers,uui,\
     officecfg/registry \

@@ -9,9 +9,13 @@
 
 $(eval $(call gb_Module_Module,xmlhelp))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
+
 $(eval $(call gb_Module_add_targets,xmlhelp,\
 	Library_ucpchelp1 \
 	Package_helpxsl \
 ))
+
+endif
 
 # vim: set shiftwidth=4 tabstop=4 noexpandtab:

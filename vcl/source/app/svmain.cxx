@@ -99,8 +99,12 @@
 #include <cppuhelper/implbase.hxx>
 #include <uno/current_context.hxx>
 
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opencl/OpenCLZone.hxx>
+#endif
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opengl/zone.hxx>
+#endif
 #include <skia/zone.hxx>
 #include <watchdog.hxx>
 
@@ -137,7 +141,7 @@ static oslSignalAction VCLExceptionSignal_impl( void* /*pData*/, oslSignalInfo* 
          (pInfo->Signal == osl_Signal_DebugBreak) )
     {
         nVCLException = ExceptionCategory::System;
-#if HAVE_FEATURE_OPENGL
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
         if (OpenGLZone::isInZone())
             OpenGLZone::hardDisable();
 #endif
@@ -145,7 +149,7 @@ static oslSignalAction VCLExceptionSignal_impl( void* /*pData*/, oslSignalInfo* 
         if (SkiaZone::isInZone())
             SkiaZone::hardDisable();
 #endif
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
         if (OpenCLZone::isInZone())
         {
             OpenCLZone::hardDisable();

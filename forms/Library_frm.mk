@@ -18,6 +18,10 @@ $(eval $(call gb_Library_set_include,frm,\
 
 $(eval $(call gb_Library_set_precompiled_header,frm,forms/inc/pch/precompiled_frm))
 
+$(eval $(call gb_Library_add_defs,frm,\
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
+))
+
 $(eval $(call gb_Library_use_api,frm,\
     offapi \
     oovbaapi \
@@ -28,7 +32,7 @@ $(eval $(call gb_Library_use_libraries,frm,\
     comphelper \
     cppu \
     cppuhelper \
-    $(call gb_Helper_optional,DBCONNECTIVITY,dbtools) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY,dbtools)) \
     editeng \
     i18nlangtag \
     sal \
@@ -52,7 +56,9 @@ $(eval $(call gb_Library_use_externals,frm,\
     libxml2 \
 ))
 
-$(eval $(call gb_Library_set_componentfile,frm,forms/util/frm,services))
+$(eval $(call gb_Library_set_componentfile,frm,\
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),forms/util/frm_lite,forms/util/frm),\
+    services))
 
 $(eval $(call gb_Library_add_exception_objects,frm,\
     forms/source/component/Button \
@@ -65,13 +71,12 @@ $(eval $(call gb_Library_add_exception_objects,frm,\
     forms/source/component/ComboBox \
     forms/source/component/Currency \
     forms/source/component/Date \
-    forms/source/component/DatabaseForm \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),forms/source/component/dbtools_lite) \
     forms/source/component/EditBase \
     forms/source/component/Edit \
     forms/source/component/entrylisthelper \
     forms/source/component/EventThread \
     forms/source/component/File \
-    forms/source/component/Filter \
     forms/source/component/findpos \
     forms/source/component/FixedText \
     forms/source/component/FormattedField \
@@ -79,6 +84,7 @@ $(eval $(call gb_Library_add_exception_objects,frm,\
     forms/source/component/FormComponent \
     forms/source/component/formcontrolfont \
     forms/source/component/FormsCollection \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),forms/source/component/LiteForm) \
     forms/source/component/Grid \
     forms/source/component/GroupBox \
     forms/source/component/GroupManager \
@@ -87,7 +93,6 @@ $(eval $(call gb_Library_add_exception_objects,frm,\
     forms/source/component/ImageControl \
     forms/source/component/imgprod \
     forms/source/component/ListBox \
-    forms/source/component/navigationbar \
     forms/source/component/Numeric \
     forms/source/component/Pattern \
     forms/source/component/propertybaghelper \
@@ -107,6 +112,10 @@ $(eval $(call gb_Library_add_exception_objects,frm,\
     forms/source/misc/limitedformats \
     forms/source/misc/property \
     forms/source/resource/frm_resource \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),, \
+    forms/source/component/DatabaseForm \
+    forms/source/component/Filter \
+    forms/source/component/navigationbar \
     forms/source/richtext/attributedispatcher \
     forms/source/richtext/clipboarddispatcher \
     forms/source/richtext/featuredispatcher \
@@ -149,6 +158,7 @@ $(eval $(call gb_Library_add_exception_objects,frm,\
     forms/source/xforms/xmlhelper \
     forms/source/xforms/xpathlib/extension \
     forms/source/xforms/xpathlib/xpathlib \
+    ) \
 ))
 
 # vim: set noet sw=4 ts=4:

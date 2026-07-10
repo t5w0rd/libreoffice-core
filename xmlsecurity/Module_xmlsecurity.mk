@@ -9,6 +9,7 @@
 
 $(eval $(call gb_Module_Module,xmlsecurity))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_targets,xmlsecurity,\
 	Library_xmlsecurity \
 	$(if $(ENABLE_NSS)$(ENABLE_OPENSSL),\
@@ -16,6 +17,7 @@ $(eval $(call gb_Module_add_targets,xmlsecurity,\
 	    UIConfig_xmlsec \
 	) \
 ))
+endif
 
 $(eval $(call gb_Library_use_custom_headers,xmlsecurity,\
     officecfg/registry \

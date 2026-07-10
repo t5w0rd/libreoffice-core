@@ -22,17 +22,33 @@ $(eval $(call gb_Library_Library,vcl))
 $(eval $(call gb_Library_set_componentfile,vcl,vcl/vcl.common,services))
 
 ifeq ($(OS),MACOSX)
+ifeq ($(SOFFICE_LITE_RUNTIME),TRUE)
+$(eval $(call gb_Library_add_componentimpl,vcl,macosx_lite))
+else
 $(eval $(call gb_Library_add_componentimpl,vcl,macosx))
+endif
 else ifeq ($(OS),WNT)
+ifeq ($(SOFFICE_LITE_RUNTIME),TRUE)
+$(eval $(call gb_Library_add_componentimpl,vcl,windows_lite))
+else
 $(eval $(call gb_Library_add_componentimpl,vcl,windows))
+endif
 else ifeq ($(OS),ANDROID)
 $(eval $(call gb_Library_add_componentimpl,vcl,android))
 else ifeq ($(OS),iOS)
 $(eval $(call gb_Library_add_componentimpl,vcl,ios))
 else ifeq ($(DISABLE_GUI),TRUE)
+ifeq ($(SOFFICE_LITE_RUNTIME),TRUE)
+$(eval $(call gb_Library_add_componentimpl,vcl,headless_lite))
+else
 $(eval $(call gb_Library_add_componentimpl,vcl,headless))
+endif
+else
+ifeq ($(SOFFICE_LITE_RUNTIME),TRUE)
+$(eval $(call gb_Library_add_componentimpl,vcl,unx_lite))
 else
 $(eval $(call gb_Library_add_componentimpl,vcl,unx))
+endif
 endif
 
 $(eval $(call gb_Library_set_precompiled_header,vcl,vcl/inc/pch/precompiled_vcl))
@@ -47,6 +63,7 @@ $(eval $(call gb_Library_add_defs,vcl,\
     -DDLLIMPLEMENTATION_UITEST \
     -DCUI_DLL_NAME=\"$(call gb_Library_get_runtime_filename,$(call gb_Library__get_name,cui))\" \
     -DTK_DLL_NAME=\"$(call gb_Library_get_runtime_filename,$(call gb_Library__get_name,tk))\" \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
     $(if $(SYSTEM_LIBFIXMATH),-DSYSTEM_LIBFIXMATH) \
     $(if $(filter WNT-TRUE,$(OS)-$(USE_HEADLESS_CODE)),-DDO_USE_TTF_ON_WIN32) \
 ))
@@ -67,7 +84,7 @@ $(eval $(call gb_Library_use_libraries,vcl,\
     i18nlangtag \
     i18nutil \
     $(if $(ENABLE_JAVA),jvmaccess) \
-    $(if $(filter OPENCL,$(BUILD_TYPE)),opencl) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter OPENCL,$(BUILD_TYPE)),opencl)) \
     sal \
     salhelper \
     sax \
@@ -593,12 +610,14 @@ $(eval $(call gb_Library_add_exception_objects,vcl,\
     vcl/source/pdf/pdfwriter_impl2 \
     vcl/source/pdf/pdfwriter_impl \
     vcl/source/uitest/logger \
-    vcl/source/uitest/toolboxitemuiobject \
-    vcl/source/uitest/toolboxuiobject \
     vcl/source/uitest/uiobject \
-    vcl/source/uitest/uitest \
-    vcl/source/uitest/uno/uiobject_uno \
-    vcl/source/uitest/uno/uitest_uno \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),, \
+        vcl/source/uitest/toolboxitemuiobject \
+        vcl/source/uitest/toolboxuiobject \
+        vcl/source/uitest/uitest \
+        vcl/source/uitest/uno/uiobject_uno \
+        vcl/source/uitest/uno/uitest_uno \
+    ) \
     vcl/source/weld/Assistant \
     vcl/source/weld/AssistantController \
     vcl/source/weld/Builder \
@@ -625,21 +644,23 @@ $(eval $(call gb_Library_add_exception_objects,vcl,\
     vcl/source/weld/TriStateEnabled \
     vcl/source/weld/WaitObject \
     vcl/source/weld/weldutils \
-    vcl/backendtest/outputdevice/bitmap \
-    vcl/backendtest/outputdevice/clip \
-    vcl/backendtest/outputdevice/common \
-    vcl/backendtest/outputdevice/gradient \
-    vcl/backendtest/outputdevice/line \
-    vcl/backendtest/outputdevice/outputdevice \
-    vcl/backendtest/outputdevice/pixel \
-    vcl/backendtest/outputdevice/polygon \
-    vcl/backendtest/outputdevice/polypolygon \
-    vcl/backendtest/outputdevice/polypolygon_b2d \
-    vcl/backendtest/outputdevice/polyline \
-    vcl/backendtest/outputdevice/polyline_b2d \
-    vcl/backendtest/outputdevice/text \
-    vcl/backendtest/outputdevice/rectangle \
-    vcl/backendtest/GraphicsRenderTests \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),, \
+        vcl/backendtest/outputdevice/bitmap \
+        vcl/backendtest/outputdevice/clip \
+        vcl/backendtest/outputdevice/common \
+        vcl/backendtest/outputdevice/gradient \
+        vcl/backendtest/outputdevice/line \
+        vcl/backendtest/outputdevice/outputdevice \
+        vcl/backendtest/outputdevice/pixel \
+        vcl/backendtest/outputdevice/polygon \
+        vcl/backendtest/outputdevice/polypolygon \
+        vcl/backendtest/outputdevice/polypolygon_b2d \
+        vcl/backendtest/outputdevice/polyline \
+        vcl/backendtest/outputdevice/polyline_b2d \
+        vcl/backendtest/outputdevice/text \
+        vcl/backendtest/outputdevice/rectangle \
+        vcl/backendtest/GraphicsRenderTests \
+    ) \
 ))
 
 $(eval $(call gb_Library_add_cobjects,vcl,\
@@ -719,8 +740,10 @@ $(eval $(call gb_Library_add_exception_objects,vcl,\
 else # !DISABLE_GUI
 
 $(eval $(call gb_Library_add_exception_objects,vcl,\
-    vcl/source/opengl/OpenGLContext \
-    vcl/source/opengl/OpenGLHelper \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),, \
+        vcl/source/opengl/OpenGLContext \
+        vcl/source/opengl/OpenGLHelper \
+    ) \
     $(if $(filter SKIA,$(BUILD_TYPE)), \
         vcl/skia/salbmp \
         vcl/skia/zone \
@@ -732,7 +755,7 @@ $(eval $(call gb_Library_add_exception_objects,vcl,\
 ))
 
 $(eval $(call gb_Library_use_externals,vcl,\
-    epoxy \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,epoxy) \
     $(if $(filter SKIA,$(BUILD_TYPE)),skia) \
 ))
 endif # !DISABLE_GUI
@@ -845,7 +868,7 @@ $(eval $(call gb_Library_add_objcxxobjects,vcl,\
 $(eval $(call gb_Library_use_system_darwin_frameworks,vcl,\
     Cocoa \
     CoreFoundation \
-    Metal \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,Metal) \
 ))
 endif
 

@@ -34,7 +34,7 @@
 #include <vcl/weld/MessageDialog.hxx>
 
 #include <tpcalc.hxx>
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opencl/openclwrapper.hxx>
 #endif
 
@@ -55,7 +55,7 @@ ScTpCalcOptions::ScTpCalcOptions(weld::Container* pPage, weld::DialogController*
     , m_xBtnDateSc10(m_xBuilder->weld_radio_button(u"datesc10"_ustr))
     , m_xBtnDate1904(m_xBuilder->weld_radio_button(u"date1904"_ustr))
     , m_xDateImg(m_xBuilder->weld_widget(u"lockdate"_ustr))
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
     , maConfig(OpenCLConfig::get())
 #endif
     , m_xAllowOpenCL(m_xBuilder->weld_check_button(u"allowopencl"_ustr))
@@ -103,12 +103,14 @@ void ScTpCalcOptions::Init()
 
 void ScTpCalcOptions::InitOpenCL()
 {
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
     m_xAllowOpenCL->set_active(maConfig.mbUseOpenCL);
     m_xAllowOpenCL->set_sensitive(!officecfg::Office::Common::Misc::UseOpenCL::isReadOnly()
                                   && openclwrapper::GPUEnv::isOpenCLEnabled());
+    m_xAllowOpenCL->set_visible(true);
+#else
+    m_xAllowOpenCL->set_visible(false);
 #endif
-    m_xAllowOpenCL->set_visible(HAVE_FEATURE_OPENCL);
 }
 
 std::unique_ptr<SfxTabPage> ScTpCalcOptions::Create( weld::Container* pPage, weld::DialogController* pController, const SfxItemSet* rAttrSet )
@@ -265,7 +267,7 @@ void ScTpCalcOptions::Reset(const SfxItemSet* rCoreAttrs)
 
     CheckClickHdl(*m_xBtnIterate);
 
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
     maConfig = OpenCLConfig::get();
     m_xAllowOpenCL->set_active(maConfig.mbUseOpenCL);
     m_xAllowOpenCL->save_state();
@@ -333,7 +335,7 @@ bool ScTpCalcOptions::FillItemSet( SfxItemSet* rCoreAttrs )
         bRestartRequired = true;
     }
 
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
     std::shared_ptr<comphelper::ConfigurationChanges> batch(
         comphelper::ConfigurationChanges::create());
 

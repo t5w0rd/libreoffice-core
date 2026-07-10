@@ -40,7 +40,9 @@
 #include <svx/ehdl.hxx>
 #include <svx/svxerr.hxx>
 #include <svx/svxdlg.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <svx/chinese_translation_unodialog.hxx>
+#endif
 #include <osl/diagnose.h>
 #include <swwait.hxx>
 #include <uitool.hxx>
@@ -103,10 +105,13 @@ void SwView::ExecLingu(SfxRequest &rReq)
             rReq.Ignore();
             break;
         case SID_HANGUL_HANJA_CONVERSION:
+#ifndef SOFFICE_LITE_RUNTIME
             StartTextConversion( LANGUAGE_KOREAN, LANGUAGE_KOREAN, nullptr,
                     i18n::TextConversionOption::CHARACTER_BY_CHARACTER, true );
+#endif
             break;
         case SID_CHINESE_CONVERSION:
+#ifndef SOFFICE_LITE_RUNTIME
         {
             //open ChineseTranslationDialog
             Reference<awt::XWindow> xParentWindow;
@@ -165,8 +170,9 @@ void SwView::ExecLingu(SfxRequest &rReq)
                 // enable all, restore view and cursor position
                 m_pWrtShell->EndAction();
             }
-            break;
         }
+#endif
+            break;
         case FN_HYPHENATE_OPT_DLG:
             HyphenateDocument();
             break;

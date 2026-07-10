@@ -27,7 +27,9 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertysequence.hxx>
 #include <svl/style.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <svx/chinese_translation_unodialog.hxx>
+#endif
 #include <unotools/fontdefs.hxx>
 #include <vcl/rendercontext/GetDefaultFontFlags.hxx>
 #include <editeng/eeitem.hxx>
@@ -185,6 +187,7 @@ void FuHangulHanjaConversion::ConvertStyles( LanguageType nTargetLanguage, const
 
 void FuHangulHanjaConversion::StartChineseConversion()
 {
+#ifndef SOFFICE_LITE_RUNTIME
     //open ChineseTranslationDialog
     rtl::Reference< textconversiondlgs::ChineseTranslation_UnoDialog > xDialog(new textconversiondlgs::ChineseTranslation_UnoDialog({}));
 
@@ -208,6 +211,7 @@ void FuHangulHanjaConversion::StartChineseConversion()
         StartConversion( nSourceLang, nTargetLang, &aTargetFont, nOptions, false );
         ConvertStyles( nTargetLang, &aTargetFont );
     }
+#endif
 }
 } // end of namespace
 

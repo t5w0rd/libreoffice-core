@@ -35,7 +35,7 @@
 #include <svdata.hxx>
 #include <comphelper/lok.hxx>
 #include <comphelper/profilezone.hxx>
-#if HAVE_FEATURE_OPENGL
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
 #include <vcl/opengl/OpenGLHelper.hxx>
 #endif
 
@@ -279,7 +279,7 @@ void PaintHelper::DoPaint(const vcl::Region* pRegion)
     if (pWindowImpl->maInvalidateRegion.IsEmpty())
         return;
 
-#if HAVE_FEATURE_OPENGL
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
     VCL_GL_INFO("PaintHelper::DoPaint on " <<
                 typeid( *m_pWindow ).name() << " '" << m_pWindow->GetText() << "' begin");
 #endif
@@ -316,7 +316,7 @@ void PaintHelper::DoPaint(const vcl::Region* pRegion)
         m_pWindow->PushPaintHelper(this, *m_pWindow->GetOutDev());
         m_pWindow->Paint(*m_pWindow->GetOutDev(), m_aPaintRect);
     }
-#if HAVE_FEATURE_OPENGL
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
     VCL_GL_INFO("PaintHelper::DoPaint end on " <<
                 typeid( *m_pWindow ).name() << " '" << m_pWindow->GetText() << "'");
 #endif

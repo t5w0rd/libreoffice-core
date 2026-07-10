@@ -82,7 +82,7 @@
 
 using namespace com::sun::star;
 
-#if HAVE_FEATURE_DBCONNECTIVITY
+#if HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
 
 constexpr OUString SC_SERVICE_ROWSET = u"com.sun.star.sdb.RowSet"_ustr;
 
@@ -135,7 +135,7 @@ namespace
     }
 }
 
-#endif // HAVE_FEATURE_DBCONNECTIVITY
+#endif // HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
 
 // MoveFile/KillFile/IsDocument: similar to SfxContentHelper
 
@@ -221,7 +221,7 @@ bool ScDocShell::IsDocument( const INetURLObject& rURL )
     return bRet;
 }
 
-#if HAVE_FEATURE_DBCONNECTIVITY
+#if HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
 
 static void lcl_setScalesToColumns(ScDocument& rDoc, const std::vector<tools::Long>& rScales)
 {
@@ -272,7 +272,7 @@ static void lcl_setScalesToColumns(ScDocument& rDoc, const std::vector<tools::Lo
 ErrCode ScDocShell::DBaseImport( const OUString& rFullFileName, rtl_TextEncoding eCharSet,
                                std::map<SCCOL, ScColWidthParam>& aColWidthParam, ScFlatBoolRowSegments& rRowHeightsRecalc )
 {
-#if !HAVE_FEATURE_DBCONNECTIVITY
+#if !HAVE_FEATURE_DBCONNECTIVITY || defined(SOFFICE_LITE_RUNTIME)
     (void) rFullFileName;
     (void) eCharSet;
     (void) aColWidthParam;
@@ -442,10 +442,10 @@ ErrCode ScDocShell::DBaseImport( const OUString& rFullFileName, rtl_TextEncoding
     }
 
     return nErr;
-#endif // HAVE_FEATURE_DBCONNECTIVITY
+#endif // HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
 }
 
-#if HAVE_FEATURE_DBCONNECTIVITY
+#if HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
 
 namespace {
 
@@ -733,11 +733,11 @@ void lcl_getLongVarCharString(
 
 }
 
-#endif // HAVE_FEATURE_DBCONNECTIVITY
+#endif // HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
 
 ErrCodeMsg ScDocShell::DBaseExport( const OUString& rFullFileName, rtl_TextEncoding eCharSet, bool& bHasMemo )
 {
-#if !HAVE_FEATURE_DBCONNECTIVITY
+#if !HAVE_FEATURE_DBCONNECTIVITY || defined(SOFFICE_LITE_RUNTIME)
     (void) rFullFileName;
     (void) eCharSet;
     (void) bHasMemo;
@@ -1085,7 +1085,7 @@ ErrCodeMsg ScDocShell::DBaseExport( const OUString& rFullFileName, rtl_TextEncod
     }
 
     return nErr;
-#endif // HAVE_FEATURE_DBCONNECTIVITY
+#endif // HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

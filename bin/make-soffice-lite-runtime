@@ -1,0 +1,586 @@
+#!/usr/bin/env zsh
+# Build a small runtime bundle for the in-process soffice_lite converter.
+
+emulate -LR zsh
+setopt typeset_silent
+unsetopt xtrace verbose
+set -euo pipefail
+
+SCRIPT_NAME=${0:t}
+REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+SOURCE_APP="$REPO_ROOT/instdir/LibreOfficeDev.app"
+SOURCE_CONTENTS="$SOURCE_APP/Contents"
+SOURCE_EXE="$SOURCE_CONTENTS/MacOS/soffice_lite"
+OUTPUT_ROOT="$REPO_ROOT/workdir/soffice_lite_runtime"
+SKIP_TRACE=0
+RESOURCES_PROFILE="full"
+STRIP_BINARIES=1
+
+usage() {
+    cat >&2 <<EOF
+Usage: $SCRIPT_NAME [--output DIR] [--skip-trace] [--resources-profile full|lite] [--no-strip]
+
+Builds a minimal runtime bundle for soffice_lite by tracing the supported
+Office legacy/OOXML conversions and copying the dynamic-library closure plus
+runtime resources into LibreOfficeLite.app.
+
+For the lite resources profile, build the source libraries first with:
+  SOFFICE_LITE_RUNTIME=TRUE gmake Library_comphelper Library_svl Library_oox Library_sd Library_unordf Rdb_services Executable_soffice_lite
+EOF
+}
+
+while (($#)); do
+    case "$1" in
+        --output)
+            if (($# < 2)); then
+                echo "--output requires a directory" >&2
+                exit 2
+            fi
+            OUTPUT_ROOT="$2"
+            shift 2
+            ;;
+        --skip-trace)
+            SKIP_TRACE=1
+            shift
+            ;;
+        --no-strip)
+            STRIP_BINARIES=0
+            shift
+            ;;
+        --resources-profile)
+            if (($# < 2)); then
+                echo "--resources-profile requires full or lite" >&2
+                exit 2
+            fi
+            case "$2" in
+                full|lite)
+                    RESOURCES_PROFILE="$2"
+                    ;;
+                *)
+                    echo "--resources-profile requires full or lite" >&2
+                    exit 2
+                    ;;
+            esac
+            shift 2
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unsupported argument: $1" >&2
+            usage
+            exit 2
+            ;;
+    esac
+done
+
+if [[ ! -x "$SOURCE_EXE" ]]; then
+    echo "Missing executable: $SOURCE_EXE" >&2
+    echo "Build it first with: gmake Executable_soffice_lite" >&2
+    exit 1
+fi
+
+OUTPUT_ROOT=$(cd "${OUTPUT_ROOT:h}" && pwd)/${OUTPUT_ROOT:t}
+TARGET_APP="$OUTPUT_ROOT/LibreOfficeLite.app"
+TARGET_CONTENTS="$TARGET_APP/Contents"
+TARGET_FRAMEWORKS="$TARGET_CONTENTS/Frameworks"
+TARGET_MACOS="$TARGET_CONTENTS/MacOS"
+TARGET_RESOURCES="$TARGET_CONTENTS/Resources"
+MANIFEST_DIR="$OUTPUT_ROOT/manifest"
+TRACE_DIR="$OUTPUT_ROOT/trace"
+VERIFY_DIR="$OUTPUT_ROOT/verify"
+LITE_FORBIDDEN_LIBRARY_PATTERN='lib(nss3|smime3|plc4|nspr4|xmlsecurity|xsec_xmlsec|rdf-lo\.0|raptor2-lo\.0|rasqal-lo\.3|curl\.4|opencllo|clewlo|epoxy|canvasfactorylo|simplecanvaslo|vclcanvaslo|cairocanvaslo|mtfrendererlo|cppcanvaslo|canvastoolslo|sduilo|slideshowlo|icglo|oglcanvaslo|OGLTranslo|desktopbe1lo|macbe1lo|wininetbe1lo|PresentationMinimizerlo|fps_aqualo|fps_officelo|fpslo|hwplo|offacclo|t602filterlo|textconversiondlgslo|ucpchelp1|lwpftlo|writerperfectlo|wpftcalclo|wpftdrawlo|wpftimpresslo|wpftwriterlo)\.dylib'
+
+typeset -a SAMPLE_INPUTS
+SAMPLE_INPUTS=(
+    "$REPO_ROOT/sw/qa/core/layout/data/floattable-no-footer-overlap.doc"
+    "$REPO_ROOT/sw/qa/core/layout/data/table-fly-overlap.docx"
+    "$REPO_ROOT/sc/qa/unit/uicalc/data/tdf149503.xls"
+    "$REPO_ROOT/sc/qa/unit/uicalc/data/simpleTable.xlsx"
+    "$REPO_ROOT/sd/qa/unit/data/tdf124708.ppt"
+    "$REPO_ROOT/sd/qa/unit/data/tdf90403.pptx"
+)
+
+typeset -a SAMPLE_TARGETS
+SAMPLE_TARGETS=(
+    "docx"
+    "doc"
+    "xlsx"
+    "xls"
+    "pptx"
+    "ppt"
+)
+
+typeset -a SAMPLE_OUTPUTS
+SAMPLE_OUTPUTS=(
+    "floattable-no-footer-overlap.docx"
+    "table-fly-overlap.doc"
+    "tdf149503.xlsx"
+    "simpleTable.xls"
+    "tdf124708.pptx"
+    "tdf90403.ppt"
+)
+
+typeset -a SAMPLE_FILE_PATTERNS
+SAMPLE_FILE_PATTERNS=(
+    "Microsoft Word 2007+"
+    "Composite Document File V2 Document"
+    "Microsoft Excel 2007+"
+    "Composite Document File V2 Document"
+    "Microsoft PowerPoint 2007+"
+    "Composite Document File V2 Document"
+)
+
+typeset -a SAMPLE_ZIP_CHECKS
+SAMPLE_ZIP_CHECKS=(
+    "1"
+    "0"
+    "1"
+    "0"
+    "1"
+    "0"
+)
+
+for input in "${SAMPLE_INPUTS[@]}"; do
+    if [[ ! -f "$input" ]]; then
+        echo "Missing sample input: $input" >&2
+        exit 1
+    fi
+done
+
+reset_output_tree() {
+    rm -rf "$OUTPUT_ROOT"
+    mkdir -p "$TARGET_MACOS" "$TARGET_FRAMEWORKS" "$TARGET_RESOURCES" "$MANIFEST_DIR" "$TRACE_DIR" "$VERIFY_DIR"
+}
+
+check_lite_source_linkage() {
+    [[ "$RESOURCES_PROFILE" == "lite" ]] || return
+
+    local forbidden_pattern="$LITE_FORBIDDEN_LIBRARY_PATTERN"
+    local failures=0
+    local binary
+    for binary in \
+        "$SOURCE_EXE" \
+        "$SOURCE_CONTENTS/Frameworks/libcomphelper.dylib" \
+        "$SOURCE_CONTENTS/Frameworks/libsvllo.dylib" \
+        "$SOURCE_CONTENTS/Frameworks/liblnglo.dylib" \
+        "$SOURCE_CONTENTS/Frameworks/libuuilo.dylib" \
+        "$SOURCE_CONTENTS/Frameworks/libooxlo.dylib" \
+        "$SOURCE_CONTENTS/Frameworks/libsdlo.dylib" \
+        "$SOURCE_CONTENTS/Frameworks/libunordflo.dylib"
+    do
+        [[ -e "$binary" ]] || continue
+        if otool -L "$binary" | grep -E "$forbidden_pattern" >/dev/null; then
+            echo "Lite source binary still links trimmed libraries: $binary" >&2
+            otool -L "$binary" | grep -E "$forbidden_pattern" >&2
+            failures=1
+        fi
+    done
+
+    if ((failures)); then
+        cat >&2 <<EOF
+Rebuild the lite source binaries first:
+  SOFFICE_LITE_RUNTIME=TRUE gmake Library_comphelper Library_svl Library_lng Library_uui Library_oox Library_sd Rdb_services Executable_soffice_lite
+EOF
+        exit 1
+    fi
+
+    local source_services_rdb="$SOURCE_CONTENTS/Resources/services/services.rdb"
+    if [[ -f "$source_services_rdb" ]] && grep -E "$forbidden_pattern" "$source_services_rdb" >/dev/null; then
+        echo "Lite source services still register trimmed libraries: $source_services_rdb" >&2
+        grep -Eo "$forbidden_pattern" "$source_services_rdb" | sort -u >&2
+        cat >&2 <<EOF
+Rebuild the lite services registry first:
+  SOFFICE_LITE_RUNTIME=TRUE gmake Rdb_services Executable_soffice_lite
+EOF
+        exit 1
+    fi
+}
+
+check_lite_runtime_linkage() {
+    [[ "$RESOURCES_PROFILE" == "lite" ]] || return
+
+    local failures=0
+    local binary
+    for binary in "$TARGET_MACOS/soffice_lite" "$TARGET_FRAMEWORKS"/*; do
+        [[ -f "$binary" ]] || continue
+        if otool -L "$binary" 2>/dev/null | grep -E "$LITE_FORBIDDEN_LIBRARY_PATTERN" >/dev/null; then
+            echo "Lite runtime binary still links trimmed libraries: $binary" >&2
+            otool -L "$binary" | grep -E "$LITE_FORBIDDEN_LIBRARY_PATTERN" >&2
+            failures=1
+        fi
+    done
+
+    local services_rdb="$TARGET_RESOURCES/services/services.rdb"
+    if [[ -f "$services_rdb" ]] && grep -E "$LITE_FORBIDDEN_LIBRARY_PATTERN" "$services_rdb" >/dev/null; then
+        echo "Lite runtime services still register trimmed libraries: $services_rdb" >&2
+        grep -Eo "$LITE_FORBIDDEN_LIBRARY_PATTERN" "$services_rdb" | sort -u >&2
+        failures=1
+    fi
+
+    ((failures == 0)) || exit 1
+}
+
+trace_runtime_libraries() {
+    local trace_file="$TRACE_DIR/dyld-libraries.txt"
+    : > "$trace_file"
+
+    local trace_out="$TRACE_DIR/out"
+    mkdir -p "$trace_out"
+
+    local i
+    for i in {1..${#SAMPLE_INPUTS[@]}}; do
+        local input="${SAMPLE_INPUTS[$i]}"
+        local target="${SAMPLE_TARGETS[$i]}"
+        local base=${input:t}
+        local case_out="$trace_out/${base:r}-to-$target"
+        mkdir -p "$case_out"
+        echo "Tracing $base -> $target"
+        DYLD_PRINT_LIBRARIES=1 \
+            LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 SAL_USE_VCLPLUGIN=svp \
+            "$SOURCE_EXE" --to "$target" --outdir "$case_out" "$input" \
+            >"$TRACE_DIR/${base}-to-${target}.stdout" 2>"$TRACE_DIR/${base}-to-${target}.stderr"
+        cat "$TRACE_DIR/${base}-to-${target}.stderr" >> "$trace_file"
+    done
+
+    awk -v prefix="$SOURCE_CONTENTS/Frameworks/" '
+        index($0, prefix) {
+            for (i = 1; i <= NF; ++i) {
+                if (index($i, prefix) == 1) {
+                    sub(/[[:space:]]+$/, "", $i)
+                    print $i
+                }
+            }
+        }
+    ' "$trace_file" | sort -u > "$MANIFEST_DIR/traced-libraries.txt"
+}
+
+library_path_for_reference() {
+    local ref="$1"
+    local loader="$2"
+    case "$ref" in
+        @executable_path/../Frameworks/*)
+            print -r -- "$SOURCE_CONTENTS/Frameworks/${ref##@executable_path/../Frameworks/}"
+            ;;
+        @loader_path/*)
+            print -r -- "${loader:h}/${ref##@loader_path/}"
+            ;;
+        "$SOURCE_CONTENTS"/Frameworks/*)
+            print -r -- "$ref"
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+collect_link_closure() {
+    local seed_file="$MANIFEST_DIR/traced-libraries.txt"
+    local all_file="$MANIFEST_DIR/libraries.txt"
+    : > "$all_file"
+
+    {
+        otool -L "$SOURCE_EXE" | awk -v prefix="@executable_path/../Frameworks/" '
+            index($1, prefix) == 1 { print $1 }
+        ' | while IFS= read -r ref; do
+            library_path_for_reference "$ref" "$SOURCE_EXE" || true
+        done
+        [[ -f "$seed_file" ]] && cat "$seed_file"
+    } | sort -u > "$MANIFEST_DIR/library-worklist.txt"
+
+    typeset -A seen
+    typeset -a queue
+    queue=("${(@f)$(cat "$MANIFEST_DIR/library-worklist.txt")}")
+
+    while ((${#queue[@]})); do
+        local lib="${queue[1]}"
+        queue=("${queue[@]:1}")
+        [[ -z "$lib" ]] && continue
+        [[ "$lib" == /usr/lib/* || "$lib" == /System/Library/* ]] && continue
+        [[ "$lib" != "$SOURCE_CONTENTS/Frameworks/"* ]] && continue
+        [[ ! -f "$lib" ]] && continue
+        [[ -n "${seen[$lib]-}" ]] && continue
+
+        seen[$lib]=1
+        print -r -- "$lib" >> "$all_file"
+
+        local refs
+        refs=$(otool -L "$lib" | awk 'NR > 1 { print $1 }')
+        local ref
+        while IFS= read -r ref; do
+            [[ -z "$ref" ]] && continue
+            local dep
+            if dep=$(library_path_for_reference "$ref" "$lib"); then
+                [[ -f "$dep" ]] && queue+=("$dep")
+            fi
+        done <<< "$refs"
+    done
+
+    sort -u "$all_file" -o "$all_file"
+}
+
+copy_bundle() {
+    ditto "$SOURCE_EXE" "$TARGET_MACOS/soffice_lite"
+
+    local metadata
+    for metadata in Info.plist PkgInfo; do
+        if [[ -e "$SOURCE_CONTENTS/$metadata" ]]; then
+            ditto "$SOURCE_CONTENTS/$metadata" "$TARGET_CONTENTS/$metadata"
+        fi
+    done
+
+    local lib
+    while IFS= read -r lib; do
+        [[ -z "$lib" ]] && continue
+        ditto "$lib" "$TARGET_FRAMEWORKS/${lib:t}"
+    done < "$MANIFEST_DIR/libraries.txt"
+
+    copy_resources
+    filter_lite_services
+
+    find "$TARGET_RESOURCES" -type f | sed "s#^$TARGET_RESOURCES/##" | sort > "$MANIFEST_DIR/resources.txt"
+}
+
+copy_resource_path() {
+    local relative_path="$1"
+    local source_path="$SOURCE_CONTENTS/Resources/$relative_path"
+    local target_path="$TARGET_RESOURCES/$relative_path"
+
+    if [[ ! -e "$source_path" ]]; then
+        echo "Missing resource path: $source_path" >&2
+        exit 1
+    fi
+
+    mkdir -p "${target_path:h}"
+    ditto "$source_path" "$target_path"
+}
+
+copy_resources() {
+    if [[ "$RESOURCES_PROFILE" == "full" ]]; then
+        ditto "$SOURCE_CONTENTS/Resources" "$TARGET_RESOURCES"
+        return
+    fi
+
+    local resource_path
+    for resource_path in \
+        bootstraprc \
+        fundamentalrc \
+        lounorc \
+        setuprc \
+        sofficerc \
+        versionrc \
+        services \
+        types \
+        registry/main.xcd \
+        registry/writer.xcd \
+        registry/calc.xcd \
+        registry/impress.xcd \
+        registry/draw.xcd \
+        registry/graphicfilter.xcd \
+        registry/Langpack-en-US.xcd \
+        registry/res/fcfg_langpack_en-US.xcd \
+        registry/res/registry_en-US.xcd \
+        config/soffice.cfg/simpress \
+        liblangtag \
+        numbertext \
+        ure
+    do
+        copy_resource_path "$resource_path"
+    done
+}
+
+filter_lite_services() {
+    [[ "$RESOURCES_PROFILE" == "lite" ]] || return
+
+    local services_rdb="$TARGET_RESOURCES/services/services.rdb"
+    [[ -f "$services_rdb" ]] || return
+
+    python3 - "$services_rdb" <<'PY'
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+services = Path(sys.argv[1])
+remove_libraries = {
+    "libdeployment.dylib",
+    "libdesktopbe1lo.dylib",
+    "libLanguageToollo.dylib",
+    "liblwpftlo.dylib",
+    "libmacbe1lo.dylib",
+    "libMacOSXSpelllo.dylib",
+    "libcanvasfactorylo.dylib",
+    "libsimplecanvaslo.dylib",
+    "libvclcanvaslo.dylib",
+    "libcairocanvaslo.dylib",
+    "libmtfrendererlo.dylib",
+    "libcppcanvaslo.dylib",
+    "libcanvastoolslo.dylib",
+    "libclewlo.dylib",
+    "libhyphenlo.dylib",
+    "liblnthlo.dylib",
+    "libmozbootstraplo.dylib",
+    "libOGLTranslo.dylib",
+    "liboglcanvaslo.dylib",
+    "libopencllo.dylib",
+    "libPresentationMinimizerlo.dylib",
+    "libfps_aqualo.dylib",
+    "libfps_officelo.dylib",
+    "libfpslo.dylib",
+    "libhwplo.dylib",
+    "libicglo.dylib",
+    "liboffacclo.dylib",
+    "libsduilo.dylib",
+    "libslideshowlo.dylib",
+    "libspelllo.dylib",
+    "libt602filterlo.dylib",
+    "libtextconversiondlgslo.dylib",
+    "libucpchelp1.dylib",
+    "libwininetbe1lo.dylib",
+    "libwriterperfectlo.dylib",
+    "libwpftcalclo.dylib",
+    "libwpftdrawlo.dylib",
+    "libwpftimpresslo.dylib",
+    "libwpftwriterlo.dylib",
+    "libxmlsecurity.dylib",
+    "libxsec_xmlsec.dylib",
+}
+namespace = "http://openoffice.org/2010/uno-components"
+ET.register_namespace("", namespace)
+tree = ET.parse(services)
+root = tree.getroot()
+for component in list(root):
+    uri = component.attrib.get("uri", "")
+    if any(uri.endswith("/" + library) or uri.endswith("$LO_LIB_DIR/" + library)
+           for library in remove_libraries):
+        root.remove(component)
+tree.write(services, encoding="UTF-8", xml_declaration=True)
+PY
+}
+
+strip_runtime_binaries() {
+    ((STRIP_BINARIES)) || return
+
+    strip -x "$TARGET_MACOS/soffice_lite"
+
+    local binary
+    find "$TARGET_FRAMEWORKS" -maxdepth 1 -type f | while IFS= read -r binary; do
+        strip -x "$binary"
+    done
+}
+
+verify_runtime() {
+    local exe="$TARGET_MACOS/soffice_lite"
+    local report="$MANIFEST_DIR/verification.txt"
+    local dyld_report="$MANIFEST_DIR/runtime-dyld-libraries.txt"
+    : > "$report"
+    : > "$dyld_report"
+
+    local i
+    for i in {1..${#SAMPLE_INPUTS[@]}}; do
+        local input="${SAMPLE_INPUTS[$i]}"
+        local target="${SAMPLE_TARGETS[$i]}"
+        local output="${SAMPLE_OUTPUTS[$i]}"
+        local pattern="${SAMPLE_FILE_PATTERNS[$i]}"
+        local zip_check="${SAMPLE_ZIP_CHECKS[$i]}"
+        local case_out="$VERIFY_DIR/${output:r}"
+        mkdir -p "$case_out"
+
+        echo "Verifying ${input:t} -> $output" | tee -a "$report"
+        local stderr_file="$VERIFY_DIR/${output:r}.stderr"
+        DYLD_PRINT_LIBRARIES=1 \
+            LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 SAL_USE_VCLPLUGIN=svp \
+            "$exe" --to "$target" --outdir "$case_out" "$input" >>"$report" 2>"$stderr_file"
+        cat "$stderr_file" >> "$dyld_report"
+
+        if grep -F "$SOURCE_CONTENTS/Frameworks" "$stderr_file" >/dev/null; then
+            echo "Runtime verification loaded libraries from source instdir for $output" | tee -a "$report"
+            exit 1
+        fi
+
+        local output_path="$case_out/$output"
+        if [[ ! -f "$output_path" ]]; then
+            echo "Missing output: $output_path" | tee -a "$report"
+            exit 1
+        fi
+
+        local file_output
+        file_output=$(file "$output_path")
+        echo "$file_output" >> "$report"
+        if [[ "$file_output" != *"$pattern"* ]]; then
+            echo "Unexpected file type for $output_path" | tee -a "$report"
+            exit 1
+        fi
+
+        if [[ "$zip_check" == "1" ]]; then
+            unzip -t "$output_path" >> "$report"
+        fi
+    done
+}
+
+prune_frameworks_to_runtime_trace() {
+    [[ "$RESOURCES_PROFILE" == "lite" ]] || return
+
+    local runtime_libs="$MANIFEST_DIR/runtime-libraries.txt"
+    awk -v prefix="$TARGET_FRAMEWORKS/" '
+        index($0, prefix) {
+            for (i = 1; i <= NF; ++i) {
+                if (index($i, prefix) == 1) {
+                    sub(/[[:space:]]+$/, "", $i)
+                    print $i
+                }
+            }
+        }
+    ' "$MANIFEST_DIR/runtime-dyld-libraries.txt" | sort -u > "$runtime_libs"
+
+    local lib
+    find "$TARGET_FRAMEWORKS" -maxdepth 1 -type f | while IFS= read -r lib; do
+        if ! grep -Fx "$lib" "$runtime_libs" >/dev/null; then
+            rm -f "$lib"
+        fi
+    done
+
+    sed "s#^$TARGET_FRAMEWORKS/#$SOURCE_CONTENTS/Frameworks/#" "$runtime_libs" \
+        | sort -u > "$MANIFEST_DIR/libraries.txt"
+}
+
+print_report() {
+    local lib_count
+    lib_count=$(wc -l < "$MANIFEST_DIR/libraries.txt" | tr -d ' ')
+    local size
+    size=$(du -sh "$TARGET_APP" | awk '{ print $1 }')
+    echo
+    echo "Runtime bundle: $TARGET_APP"
+    echo "Libraries:      $lib_count"
+    echo "Size:           $size"
+    echo "Resources:      $RESOURCES_PROFILE"
+    echo "Manifest:       $MANIFEST_DIR"
+}
+
+if ((SKIP_TRACE)); then
+    existing_trace="$MANIFEST_DIR/traced-libraries.txt"
+    if [[ ! -f "$existing_trace" ]]; then
+        echo "--skip-trace requires an existing $existing_trace" >&2
+        exit 1
+    fi
+    preserved_trace=$(mktemp "${TMPDIR:-/tmp}/soffice-lite-trace.XXXXXX")
+    cp "$existing_trace" "$preserved_trace"
+    check_lite_source_linkage
+    reset_output_tree
+    cp "$preserved_trace" "$MANIFEST_DIR/traced-libraries.txt"
+    rm -f "$preserved_trace"
+else
+    check_lite_source_linkage
+    reset_output_tree
+    trace_runtime_libraries
+fi
+
+collect_link_closure
+copy_bundle
+strip_runtime_binaries
+verify_runtime
+prune_frameworks_to_runtime_trace
+strip_runtime_binaries
+verify_runtime
+check_lite_runtime_linkage
+print_report

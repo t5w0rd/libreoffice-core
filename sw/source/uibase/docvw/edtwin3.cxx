@@ -29,7 +29,9 @@
 #include <swmodule.hxx>
 #include <modcfg.hxx>
 #include <docsh.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <uiobject.hxx>
+#endif
 
 // Core-Notify
 void ScrollMDI( SwViewShell const & rVwSh, const SwRect &rRect,
@@ -174,7 +176,11 @@ void SwEditWin::DataChanged( const DataChangedEvent& rDCEvt )
 
 FactoryFunction SwEditWin::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return SwEditWinUIObject::create;
+#endif
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

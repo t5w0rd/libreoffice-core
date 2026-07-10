@@ -19,6 +19,7 @@
 
 $(eval $(call gb_Module_Module,canvas))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_targets,canvas,\
 	Library_canvasfactory \
 	Library_canvastools \
@@ -27,14 +28,15 @@ $(eval $(call gb_Module_add_targets,canvas,\
     $(if $(filter DESKTOP,$(BUILD_TYPE)), \
         $(if $(or $(DISABLE_GUI),$(DISABLE_DYNLOADING)),,Executable_canvasdemo)) \
 ))
+endif
 
-ifeq ($(ENABLE_CAIRO_CANVAS),TRUE)
+ifeq ($(ENABLE_CAIRO_CANVAS)-$(SOFFICE_LITE_RUNTIME),TRUE-)
 $(eval $(call gb_Module_add_targets,canvas,\
 	Library_cairocanvas \
 ))
 endif
 
-ifeq ($(ENABLE_OPENGL_CANVAS),TRUE)
+ifeq ($(ENABLE_OPENGL_CANVAS)-$(SOFFICE_LITE_RUNTIME),TRUE-)
 $(eval $(call gb_Module_add_targets,canvas,\
 	Library_oglcanvas \
 	Package_opengl \

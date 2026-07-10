@@ -42,7 +42,10 @@ $(eval $(call gb_Library_set_include,sfx,\
     $$(INCLUDE) \
 ))
 
-$(eval $(call gb_Library_add_defs,sfx,-DSFX2_DLLIMPLEMENTATION))
+$(eval $(call gb_Library_add_defs,sfx,\
+    -DSFX2_DLLIMPLEMENTATION \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
+))
 
 $(eval $(call gb_Library_use_libraries,sfx,\
     basegfx \
@@ -167,7 +170,7 @@ $(eval $(call gb_Library_add_exception_objects,sfx,\
     sfx2/source/control/thumbnailview \
     sfx2/source/control/charmapcontainer \
     sfx2/source/control/charmapcontrol \
-    sfx2/source/control/uiobject \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sfx2/source/control/uiobject) \
     sfx2/source/control/unoctitm \
     sfx2/source/devtools/DevelopmentToolChildWindow \
     sfx2/source/devtools/DevelopmentToolDockingWindow \
@@ -289,7 +292,7 @@ $(eval $(call gb_Library_add_exception_objects,sfx,\
     sfx2/source/sidebar/TitleBar \
     sfx2/source/sidebar/Theme \
     sfx2/source/sidebar/Tools \
-    sfx2/source/sidebar/uiobject\
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sfx2/source/sidebar/uiobject) \
     sfx2/source/sidebar/UnoPanel \
     sfx2/source/sidebar/UnoPanels \
     sfx2/source/sidebar/UnoDeck \

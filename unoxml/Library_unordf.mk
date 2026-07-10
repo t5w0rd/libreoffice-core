@@ -30,6 +30,15 @@ $(eval $(call gb_Library_use_libraries,unordf,\
     sal \
 ))
 
+ifeq ($(SOFFICE_LITE_RUNTIME),TRUE)
+$(eval $(call gb_Library_add_defs,unordf,\
+    -DSOFFICE_LITE_RUNTIME \
+))
+
+$(eval $(call gb_Library_use_externals,unordf,\
+	boost_headers \
+))
+else
 $(eval $(call gb_Library_use_externals,unordf,\
 	boost_headers \
 	librdf \
@@ -39,12 +48,13 @@ $(eval $(call gb_Library_use_externals,unordf,\
 	libxslt \
 	libxml2 \
 ))
+endif
 
 $(eval $(call gb_Library_add_exception_objects,unordf,\
     unoxml/source/rdf/CBlankNode \
     unoxml/source/rdf/CURI \
     unoxml/source/rdf/CLiteral \
-    unoxml/source/rdf/librdf_repository \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),unoxml/source/rdf/memory_repository,unoxml/source/rdf/librdf_repository) \
 ))
 
 # vim: set noet sw=4 ts=4:

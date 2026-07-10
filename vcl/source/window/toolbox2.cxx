@@ -40,7 +40,9 @@
 
 #include <accessibility/vclxaccessibletoolbox.hxx>
 #include <svdata.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <uitest/toolboxuiobject.hxx>
+#endif
 #include <brdwin.hxx>
 #include <toolbox.h>
 
@@ -369,7 +371,11 @@ void ToolBox::Highlight()
 
 FactoryFunction ToolBox::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return ToolBoxUIObject::create;
+#endif
 }
 
 void ToolBox::Select()

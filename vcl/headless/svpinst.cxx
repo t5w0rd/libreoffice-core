@@ -106,7 +106,7 @@ SvpSalInstance::SvpSalInstance(std::unique_ptr<SalYieldMutex> pMutex, SalData* p
 
 void SvpSalInstance::AfterAppInit()
 {
-#if defined(MACOSX)
+#if defined(MACOSX) && !defined(SOFFICE_LITE_RUNTIME)
     SalInstance::MacStartupWorkarounds();
 #endif
 }

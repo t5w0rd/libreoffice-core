@@ -23,7 +23,9 @@
 #include <cache/SlsCacheContext.hxx>
 #include <vcl/bitmap.hxx>
 #include <sdpage.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <cppcanvas/vclfactory.hxx>
+#endif
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/drawing/XDrawPage.hpp>
 #include <osl/diagnose.h>
@@ -124,6 +126,11 @@ Reference<rendering::XBitmap> PresenterPreviewCache::getSlidePreview (
     ThrowIfDisposed();
     OSL_ASSERT(mpCacheContext != nullptr);
 
+#ifdef SOFFICE_LITE_RUNTIME
+    (void)nSlideIndex;
+    (void)rxCanvas;
+    return nullptr;
+#else
     cppcanvas::CanvasSharedPtr pCanvas (
         cppcanvas::VCLFactory::createCanvas(rxCanvas));
 
@@ -138,6 +145,7 @@ Reference<rendering::XBitmap> PresenterPreviewCache::getSlidePreview (
         return cppcanvas::VCLFactory::createBitmap(
             pCanvas,
             aPreview)->getUNOBitmap();
+#endif
 }
 
 void PresenterPreviewCache::addPreviewCreationNotifyListener (

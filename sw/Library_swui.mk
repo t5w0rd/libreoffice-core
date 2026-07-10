@@ -47,6 +47,10 @@ $(eval $(call gb_Library_use_api,swui,\
 	oovbaapi \
 ))
 
+$(eval $(call gb_Library_add_defs,swui,\
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
+))
+
 ifneq ($(SYSTEM_LIBXML),)
 $(eval $(call gb_Library_add_cxxflags,swui,\
 	$(LIBXML_CFLAGS) \
@@ -57,8 +61,9 @@ $(eval $(call gb_Library_use_libraries,swui,\
     comphelper \
     cppu \
     cppuhelper \
-    $(call gb_Helper_optional,DBCONNECTIVITY, \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY, \
         dbtools) \
+    ) \
     editeng \
     i18nlangtag \
     i18nutil \
@@ -113,11 +118,11 @@ $(eval $(call gb_Library_add_exception_objects,swui,\
     sw/source/ui/envelp/labelexp \
     sw/source/ui/envelp/labfmt \
     sw/source/ui/envelp/labprt \
-    sw/source/ui/envelp/mailmrge \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sw/source/ui/envelp/mailmrge) \
     sw/source/ui/fldui/DateFormFieldDialog \
     sw/source/ui/fldui/DropDownFieldDialog \
     sw/source/ui/fldui/DropDownFormFieldDialog \
-    sw/source/ui/fldui/changedb \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sw/source/ui/fldui/changedb) \
     sw/source/ui/fldui/flddb \
     sw/source/ui/fldui/flddinf \
     sw/source/ui/fldui/flddok \
@@ -168,6 +173,7 @@ $(eval $(call gb_Library_add_exception_objects,swui,\
     sw/source/ui/utlui/copyfielddlg \
 ))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 ifneq (,$(filter DBCONNECTIVITY,$(BUILD_TYPE)))
 $(eval $(call gb_Library_add_exception_objects,swui,\
     sw/source/ui/dbui/addresslistdialog \
@@ -184,6 +190,7 @@ $(eval $(call gb_Library_add_exception_objects,swui,\
     sw/source/ui/dbui/mmresultdialogs \
     sw/source/ui/dbui/selectdbtabledialog \
 ))
+endif
 endif
 
 # vim: set noet sw=4 ts=4:

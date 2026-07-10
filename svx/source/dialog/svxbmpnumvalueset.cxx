@@ -41,7 +41,9 @@
 
 #include <algorithm>
 
+#ifndef SOFFICE_LITE_RUNTIME
 #include <uiobject.hxx>
+#endif
 
 using namespace com::sun::star::uno;
 using namespace com::sun::star::beans;
@@ -401,7 +403,11 @@ SvxNumValueSet::SvxNumValueSet(std::unique_ptr<weld::ScrolledWindow> pScrolledWi
 
 FactoryFunction SvxNumValueSet::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return SvxNumValueSetUIObject::create;
+#endif
 }
 
 void SvxNumValueSet::init(NumberingPageType eType)

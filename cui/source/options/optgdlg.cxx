@@ -49,7 +49,9 @@
 #include <svx/svxids.hrc>
 #include <svl/intitem.hxx>
 #include <svl/voiditem.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <GraphicsTestsDialog.hxx>
+#endif
 #include <unotools/searchopt.hxx>
 #include <sal/log.hxx>
 #include <officecfg/Office/Canvas.hxx>
@@ -86,6 +88,7 @@
 #include <svtools/optionsdrawinglayer.hxx>
 #include <svtools/restartdialog.hxx>
 #include <vcl/unohelp2.hxx>
+#include <vcl/weld/Builder.hxx>
 #include <vcl/weld/weldutils.hxx>
 
 #if defined(_WIN32)
@@ -560,11 +563,15 @@ OfaViewTabPage::OfaViewTabPage(weld::Container* pPage, weld::DialogController* p
     m_xUseSkia->connect_toggled(LINK(this, OfaViewTabPage, OnUseSkiaToggled));
     m_xSkiaLog->connect_clicked(LINK(this, OfaViewTabPage, OnCopySkiaLog));
 
+#ifndef SOFFICE_LITE_RUNTIME
     m_xRunGPTests->connect_clicked(LINK(this, OfaViewTabPage, OnRunGPTestClick));
 
     // Hide "Run Graphics Test" button if Experimental Mode is off
     if (!officecfg::Office::Common::Misc::ExperimentalMode::get())
         m_xRunGPTests->hide();
+#else
+    m_xRunGPTests->hide();
+#endif
 }
 
 OfaViewTabPage::~OfaViewTabPage()
@@ -573,8 +580,10 @@ OfaViewTabPage::~OfaViewTabPage()
 
 IMPL_LINK_NOARG(OfaViewTabPage, OnRunGPTestClick, weld::Button&, void)
 {
+#ifndef SOFFICE_LITE_RUNTIME
     GraphicsTestsDialog m_xGraphicsTestDialog(m_xContainer.get());
     m_xGraphicsTestDialog.run();
+#endif
 }
 
 IMPL_LINK_NOARG( OfaViewTabPage, OnAntialiasingToggled, weld::Toggleable&, void )

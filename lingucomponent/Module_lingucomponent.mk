@@ -17,6 +17,7 @@ $(eval $(call gb_Module_add_targets,lingucomponent,\
 endif
 
 ifneq ($(ENABLE_WASM_STRIP_HUNSPELL),TRUE)
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_targets,lingucomponent,\
 	Library_hyphen \
 	Library_lnth \
@@ -24,17 +25,20 @@ $(eval $(call gb_Module_add_targets,lingucomponent,\
 	StaticLibrary_ulingu \
 ))
 endif
+endif
 
 ifeq ($(ENABLE_CURL),TRUE)
 ifneq ($(ENABLE_WASM_STRIP_LANGUAGETOOL),TRUE)
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_targets,lingucomponent,\
 	Library_LanguageTool \
 ))
 endif
 endif
+endif
 
 $(eval $(call gb_Module_add_targets,lingucomponent,\
-	$(if $(filter iOS MACOSX,$(OS)),Library_MacOSXSpell) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter iOS MACOSX,$(OS)),Library_MacOSXSpell)) \
 	Library_numbertext \
 ))
 

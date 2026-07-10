@@ -138,7 +138,7 @@
 #include <vcl/toolkit/spin.hxx>
 #include <vcl/toolkit/tabdlg.hxx>
 #include <vcl/toolkit/throbber.hxx>
-#if HAVE_FEATURE_OPENGL
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
 #include <vcl/opengl/OpenGLWrapper.hxx>
 #endif
 #include <awt/vclxspinbutton.hxx>
@@ -2467,7 +2467,7 @@ void SAL_CALL VCLXToolkit::processEventsToIdle()
 
 sal_Int64 SAL_CALL VCLXToolkit::getOpenGLBufferSwapCounter()
 {
-#if HAVE_FEATURE_OPENGL
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
     return OpenGLWrapper::getBufferSwapCounter();
 #else
     return 0;

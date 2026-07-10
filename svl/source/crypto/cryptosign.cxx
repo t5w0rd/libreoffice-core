@@ -17,7 +17,17 @@
 #include <config_crypto.h>
 #include <o3tl/numeric.hxx>
 
-#if USE_CRYPTO_NSS
+#if defined(SOFFICE_LITE_RUNTIME)
+#define SVL_USE_CRYPTO_NSS 0
+#define SVL_USE_CRYPTO_MSCAPI 0
+#define SVL_USE_CRYPTO_ANY 0
+#else
+#define SVL_USE_CRYPTO_NSS USE_CRYPTO_NSS
+#define SVL_USE_CRYPTO_MSCAPI USE_CRYPTO_MSCAPI
+#define SVL_USE_CRYPTO_ANY USE_CRYPTO_ANY
+#endif
+
+#if SVL_USE_CRYPTO_NSS
 #include <systools/curlinit.hxx>
 #endif
 
@@ -37,7 +47,7 @@
 #include <com/sun/star/uno/Sequence.hxx>
 #include <o3tl/char16_t2wchar_t.hxx>
 
-#if USE_CRYPTO_NSS
+#if SVL_USE_CRYPTO_NSS
 // NSS headers for PDF signing
 #include <cert.h>
 #include <keyhi.h>
@@ -56,7 +66,7 @@
 #include <mutex>
 #endif
 
-#if USE_CRYPTO_MSCAPI
+#if SVL_USE_CRYPTO_MSCAPI
 // WinCrypt headers for PDF signing
 // Note: this uses Windows 7 APIs and requires the relevant data types
 #include <prewin.h>
@@ -68,7 +78,7 @@
 using namespace com::sun::star;
 
 namespace {
-#if USE_CRYPTO_NSS
+#if SVL_USE_CRYPTO_NSS
 char *PDFSigningPKCS7PasswordCallback(PK11SlotInfo * /*slot*/, PRBool /*retry*/, void *arg)
 {
     return PL_strdup(static_cast<char *>(arg));
@@ -681,7 +691,7 @@ NSSCMSMessage *CreateCMSMessage(const PRTime* time,
     return result;
 }
 
-#elif USE_CRYPTO_MSCAPI // ends USE_CRYPTO_NSS
+#elif SVL_USE_CRYPTO_MSCAPI // ends SVL_USE_CRYPTO_NSS
 
 /// Counts how many bytes are needed to encode a given length.
 size_t GetDERLengthOfLength(size_t nLength)
@@ -850,7 +860,7 @@ bool CreateSigningCertificateAttribute(void const * pDerEncoded, int nDerEncoded
 
     return true;
 }
-#endif // USE_CRYPTO_MSCAPI
+#endif // SVL_USE_CRYPTO_MSCAPI
 
 } // anonymous namespace
 
@@ -888,7 +898,7 @@ std::vector<unsigned char> DecodeHexString(std::string_view rHex)
 
 bool Signing::Sign(OStringBuffer& rCMSHexBuffer)
 {
-#if !USE_CRYPTO_ANY
+#if !SVL_USE_CRYPTO_ANY
     (void)rCMSHexBuffer;
     (void)m_rSigningContext;
     return false;
@@ -905,7 +915,7 @@ bool Signing::Sign(OStringBuffer& rCMSHexBuffer)
         }
     }
 
-#if USE_CRYPTO_NSS
+#if SVL_USE_CRYPTO_NSS
     std::vector<unsigned char> aHashResult;
     {
         comphelper::Hash aHash(comphelper::HashType::SHA256);
@@ -1306,7 +1316,7 @@ bool Signing::Sign(OStringBuffer& rCMSHexBuffer)
 
     return true;
 
-#elif USE_CRYPTO_MSCAPI // ends USE_CRYPTO_NSS
+#elif SVL_USE_CRYPTO_MSCAPI // ends SVL_USE_CRYPTO_NSS
 
     PCCERT_CONTEXT pCertContext = CertCreateCertificateContext(X509_ASN_ENCODING | PKCS_7_ASN_ENCODING, reinterpret_cast<const BYTE*>(aDerEncoded.getArray()), aDerEncoded.getLength());
     if (pCertContext == nullptr)
@@ -1593,13 +1603,13 @@ bool Signing::Sign(OStringBuffer& rCMSHexBuffer)
         appendHex(pSig[i], rCMSHexBuffer);
 
     return true;
-#endif // USE_CRYPTO_MSCAPI
-#endif // USE_CRYPTO_ANY
+#endif // SVL_USE_CRYPTO_MSCAPI
+#endif // SVL_USE_CRYPTO_ANY
 }
 
 namespace
 {
-#if USE_CRYPTO_NSS
+#if SVL_USE_CRYPTO_NSS
 /// Similar to NSS_CMSAttributeArray_FindAttrByOidTag(), but works directly with a SECOidData.
 NSSCMSAttribute* CMSAttributeArray_FindAttrByOidData(NSSCMSAttribute** attrs, SECOidData const * oid, PRBool only)
 {
@@ -1639,7 +1649,7 @@ NSSCMSAttribute* CMSAttributeArray_FindAttrByOidData(NSSCMSAttribute** attrs, SE
     return attr1;
 }
 
-#elif USE_CRYPTO_MSCAPI // ends USE_CRYPTO_NSS
+#elif SVL_USE_CRYPTO_MSCAPI // ends SVL_USE_CRYPTO_NSS
 
 /// Verifies a non-detached signature using CryptoAPI.
 bool VerifyNonDetachedSignature(const std::vector<unsigned char>& aData, const std::vector<BYTE>& rExpectedHash)
@@ -1729,9 +1739,9 @@ OUString GetSubjectName(PCCERT_CONTEXT pCertContext)
 
     return subjectName;
 }
-#endif // USE_CRYPTO_MSCAPI
+#endif // SVL_USE_CRYPTO_MSCAPI
 
-#if USE_CRYPTO_NSS
+#if SVL_USE_CRYPTO_NSS
     void ensureNssInit()
     {
         // e.g. tdf#122599 ensure NSS library is initialized for NSS_CMSMessage_CreateFromDER
@@ -1750,7 +1760,7 @@ bool Signing::Verify(const std::vector<unsigned char>& aData,
                      const std::vector<unsigned char>& aSignature,
                      SignatureInformation& rInformation)
 {
-#if USE_CRYPTO_NSS
+#if SVL_USE_CRYPTO_NSS
     // ensure NSS_Init() is called before using NSS_CMSMessage_CreateFromDER
     static std::once_flag aInitOnce;
     std::call_once(aInitOnce, ensureNssInit);
@@ -1965,7 +1975,7 @@ bool Signing::Verify(const std::vector<unsigned char>& aData,
 
     return true;
 
-#elif USE_CRYPTO_MSCAPI // ends USE_CRYPTO_NSS
+#elif SVL_USE_CRYPTO_MSCAPI // ends SVL_USE_CRYPTO_NSS
 
     // Open a message for decoding.
     HCRYPTMSG hMsg = CryptMsgOpenToDecode(PKCS_7_ASN_ENCODING | X509_ASN_ENCODING,
@@ -2198,7 +2208,7 @@ bool Signing::Verify(SvStream& rStream,
                      const std::vector<unsigned char>& aSignature,
                      SignatureInformation& rInformation)
 {
-#if USE_CRYPTO_ANY
+#if SVL_USE_CRYPTO_ANY
     std::vector<unsigned char> buffer;
 
     // Copy the byte ranges into a single buffer.

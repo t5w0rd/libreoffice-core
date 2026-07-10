@@ -21,7 +21,9 @@
 #include <ChartWindow.hxx>
 #include <ChartController.hxx>
 #include <helpids.h>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <uiobject.hxx>
+#endif
 
 #include <vcl/help.hxx>
 #include <vcl/rendercontext/AntialiasingFlags.hxx>
@@ -309,7 +311,11 @@ void ChartWindow::LogicInvalidate(const tools::Rectangle* pRectangle)
 
 FactoryFunction ChartWindow::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return ChartWindowUIObject::create;
+#endif
 }
 
 ChartController* ChartWindow::GetController()

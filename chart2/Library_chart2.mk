@@ -33,6 +33,10 @@ $(eval $(call gb_Library_use_custom_headers,chart2,\
         officecfg/registry \
 ))
 
+$(eval $(call gb_Library_add_defs,chart2,\
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
+))
+
 $(eval $(call gb_Library_use_libraries,chart2,\
     basegfx \
     chart2api \
@@ -218,7 +222,7 @@ $(eval $(call gb_Library_add_exception_objects,chart2,\
     chart2/source/controller/sidebar/ChartSidebarModifyListener \
     chart2/source/controller/sidebar/ChartSidebarSelectionListener \
     chart2/source/controller/sidebar/ChartTypePanel \
-    chart2/source/controller/uitest/uiobject \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,chart2/source/controller/uitest/uiobject) \
 ))
 
 # view pieces ...

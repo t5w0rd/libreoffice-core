@@ -28,7 +28,7 @@ $(eval $(call gb_Module_add_targets,svx,\
 
 ifeq ($(gb_Side),host)
 $(eval $(call gb_Module_add_targets,svx,\
-    Library_textconversiondlgs \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,Library_textconversiondlgs) \
     UIConfig_svx \
 ))
 endif
@@ -40,7 +40,7 @@ $(eval $(call gb_Module_add_l10n_targets,svx,\
 $(eval $(call gb_Module_add_check_targets,svx,\
 	CppunitTest_svx_unit \
 	CppunitTest_svx_gallery_test \
-	CppunitTest_svx_removewhichrange \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,CppunitTest_svx_removewhichrange) \
 	CppunitTest_svx_core \
 ))
 

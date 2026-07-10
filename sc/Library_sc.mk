@@ -27,6 +27,7 @@ $(eval $(call gb_Library_set_include,sc,\
 $(eval $(call gb_Library_add_defs,sc,\
     -DSC_DLLIMPLEMENTATION \
     -DSC_INFO_OSVERSION=\"$(OS)\" \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
 ))
 
 # there is an odd case of this about std::function in dataproviderdlg.cxx that resists more localised suppression
@@ -48,8 +49,8 @@ $(eval $(call gb_Library_use_api,sc,\
 
 $(eval $(call gb_Library_use_externals,sc,\
     boost_headers \
-    $(call gb_Helper_optional,OPENCL, \
-        clew) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,OPENCL, \
+        clew)) \
     icu_headers \
     icui18n \
     icuuc \
@@ -71,7 +72,7 @@ $(eval $(call gb_Library_use_libraries,sc,\
     comphelper \
     cppu \
     cppuhelper \
-    dbtools \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,dbtools) \
     drawinglayercore \
     drawinglayer \
     docmodel \
@@ -81,8 +82,8 @@ $(eval $(call gb_Library_use_libraries,sc,\
     fwk \
     i18nlangtag \
     i18nutil \
-    $(call gb_Helper_optional,OPENCL, \
-        opencl) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,OPENCL, \
+        opencl)) \
     sal \
     salhelper \
     sax \
@@ -93,7 +94,7 @@ $(eval $(call gb_Library_use_libraries,sc,\
     svt \
     svx \
     svxcore \
-	textconversiondlgs \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,textconversiondlgs) \
     tk \
     tl \
     ucbhelper \
@@ -609,7 +610,7 @@ $(eval $(call gb_Library_add_exception_objects,sc,\
     sc/source/ui/StatisticsDialogs/TTestDialog \
     sc/source/ui/StatisticsDialogs/ZTestDialog \
     sc/source/ui/theme/ThemeColorChanger \
-    sc/source/ui/uitest/uiobject \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sc/source/ui/uitest/uiobject) \
     sc/source/ui/undo/areasave \
     sc/source/ui/undo/refundo \
     sc/source/ui/undo/target \
@@ -789,6 +790,7 @@ $(eval $(call gb_Library_add_exception_objects,sc,\
 ))
 endif
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Helper_optional,OPENCL,\
 $(call gb_Library_add_exception_objects,sc,\
     sc/source/core/opencl/formulagroupcl \
@@ -802,6 +804,7 @@ $(call gb_Library_add_exception_objects,sc,\
     sc/source/core/opencl/op_spreadsheet \
     sc/source/core/opencl/utils \
 )))
+endif
 
 ifeq ($(OS),LINUX)
 $(eval $(call gb_Library_add_libs,sc,\

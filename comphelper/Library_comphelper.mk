@@ -29,6 +29,7 @@ $(eval $(call gb_Library_set_precompiled_header,comphelper,comphelper/inc/pch/pr
 
 $(eval $(call gb_Library_add_defs,comphelper,\
        -DCOMPHELPER_DLLIMPLEMENTATION \
+       $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
 ))
 
 $(eval $(call gb_Library_use_externals,comphelper,\
@@ -41,10 +42,12 @@ $(eval $(call gb_Library_use_externals,comphelper,\
 ))
 
 ifeq ($(TLS),NSS)
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Library_use_externals,comphelper,\
        plc4 \
        nss3 \
 ))
+endif
 else
 ifeq ($(TLS),OPENSSL)
 $(eval $(call gb_Library_use_externals,comphelper,\
@@ -77,9 +80,9 @@ $(eval $(call gb_Library_add_exception_objects,comphelper,\
     comphelper/source/container/enumhelper \
     comphelper/source/container/namecontainer \
     comphelper/source/crypto/Crypto \
-    $(if $(filter NSS,$(TLS)), comphelper/source/crypto/Crypto_NSS) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),comphelper/source/crypto/Crypto_None,$(if $(filter NSS,$(TLS)), comphelper/source/crypto/Crypto_NSS)) \
     $(if $(filter OPENSSL,$(TLS)), comphelper/source/crypto/Crypto_OpenSSL) \
-    $(if $(filter NSS OPENSSL,$(TLS)),,comphelper/source/crypto/Crypto_None) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter NSS OPENSSL,$(TLS)),,comphelper/source/crypto/Crypto_None)) \
     comphelper/source/eventattachermgr/eventattachermgr \
     comphelper/source/misc/OAccessible \
     comphelper/source/misc/accessibleeventnotifier \

@@ -47,7 +47,9 @@
 #include <vcl/weld/WaitObject.hxx>
 #include <vcl/weld/weldutils.hxx>
 #include <svx/svxdlg.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <svx/chinese_translation_unodialog.hxx>
+#endif
 #include <sot/formats.hxx>
 #include <svx/postattr.hxx>
 #include <editeng/fontitem.hxx>
@@ -2055,10 +2057,13 @@ void ScCellShell::ExecuteEdit( SfxRequest& rReq )
             break;
 
         case SID_HANGUL_HANJA_CONVERSION:
+#ifndef SOFFICE_LITE_RUNTIME
             pTabViewShell->DoHangulHanjaConversion();
+#endif
             break;
 
         case SID_CHINESE_CONVERSION:
+#ifndef SOFFICE_LITE_RUNTIME
             {
                 //open ChineseTranslationDialog
                 rtl::Reference< textconversiondlgs::ChineseTranslation_UnoDialog > xDialog(new textconversiondlgs::ChineseTranslation_UnoDialog({}));
@@ -2084,6 +2089,7 @@ void ScCellShell::ExecuteEdit( SfxRequest& rReq )
                     pTabViewShell->DoSheetConversion( aConvParam );
                 }
             }
+#endif
             break;
 
         case SID_CONVERT_FORMULA_TO_VALUE:

@@ -21,7 +21,9 @@
 #include <sdpage.hxx>
 #include <toolkit/helper/vclunohelper.hxx>
 #include <vcl/svapp.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <cppcanvas/vclfactory.hxx>
+#endif
 #include <cppuhelper/supportsservice.hxx>
 
 using namespace ::com::sun::star;
@@ -48,6 +50,13 @@ Reference<rendering::XBitmap> SlideRenderer::createPreviewForCanvas (
     ThrowIfDisposed();
     SolarMutexGuard aGuard;
 
+#ifdef SOFFICE_LITE_RUNTIME
+    (void)rxSlide;
+    (void)rMaximalSize;
+    (void)nSuperSampleFactor;
+    (void)rxCanvas;
+    return nullptr;
+#else
     cppcanvas::CanvasSharedPtr pCanvas (
         cppcanvas::VCLFactory::createCanvas(rxCanvas));
     if (pCanvas)
@@ -56,6 +65,7 @@ Reference<rendering::XBitmap> SlideRenderer::createPreviewForCanvas (
             CreatePreview(rxSlide, rMaximalSize, nSuperSampleFactor))->getUNOBitmap();
     else
         return nullptr;
+#endif
 }
 
 // static

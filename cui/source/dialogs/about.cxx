@@ -46,7 +46,7 @@
 #include <vcl/unohelp2.hxx>
 
 #include <config_feature_opencl.h>
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opencl/openclwrapper.hxx>
 #endif
 #include <officecfg/Office/Calc.hxx>
@@ -219,7 +219,7 @@ OUString AboutDialog::GetMiscString()
 
     OUString aCalcMode; // Calc calculation mode
 
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
     if (openclwrapper::GPUEnv::isOpenCLEnabled())
         aCalcMode += " CL";
 #endif

@@ -27,7 +27,9 @@
 #include <strings.hrc>
 #include <tabfrm.hxx>
 #include <uiitems.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <uiobject.hxx>
+#endif
 #include <view.hxx>
 #include <viewopt.hxx>
 #include <wrtsh.hxx>
@@ -503,7 +505,11 @@ IMPL_LINK_NOARG(SwPageBreakWin, FadeHandler, Timer *, void)
 
 FactoryFunction SwBreakDashedLine::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return PageBreakUIObject::create;
+#endif
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

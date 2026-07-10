@@ -42,7 +42,9 @@
 
 #include <svtools/valueset.hxx>
 
+#ifndef SOFFICE_LITE_RUNTIME
 #include <uiobject.hxx>
+#endif
 #include <vcl/uitest/logger.hxx>
 #include <vcl/uitest/eventdescription.hxx>
 
@@ -1867,7 +1869,11 @@ void ValueSet::Hide()
 
 FactoryFunction ValueSet::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return ValueSetUIObject::create;
+#endif
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

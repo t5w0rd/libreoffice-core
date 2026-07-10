@@ -10,6 +10,7 @@
 $(eval $(call gb_Module_Module,lotuswordpro))
 
 ifeq ($(ENABLE_LWP),TRUE)
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 
 $(eval $(call gb_Module_add_targets,lotuswordpro,\
     Library_lwpft \
@@ -20,6 +21,7 @@ $(eval $(call gb_Module_add_check_targets,lotuswordpro,\
     CppunitTest_lotuswordpro_import_test \
 ))
 
+endif
 endif
 
 # vim: set noet sw=4 ts=4:

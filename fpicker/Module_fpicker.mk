@@ -10,6 +10,8 @@
 
 $(eval $(call gb_Module_Module,fpicker))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
+
 $(eval $(call gb_Module_add_targets,fpicker,\
 	Library_fps_office \
 	UIConfig_fps \
@@ -35,5 +37,7 @@ endif
 $(eval $(call gb_Module_add_screenshot_targets,fpicker,\
     CppunitTest_fpicker_dialogs_test \
 ))
+
+endif
 
 # vim: set noet sw=4 ts=4:

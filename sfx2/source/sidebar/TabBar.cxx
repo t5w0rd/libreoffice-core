@@ -39,7 +39,9 @@
 #include <svtools/acceleratorexecute.hxx>
 #include <osl/diagnose.h>
 
+#ifndef SOFFICE_LITE_RUNTIME
 #include "uiobject.hxx"
+#endif
 
 using namespace css;
 using namespace css::uno;
@@ -409,7 +411,11 @@ void TabBar::EnableMenuButton(const bool bEnable)
 
 FactoryFunction TabBar::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return TabBarUIObject::create;
+#endif
 }
 
 } // end of namespace sfx2::sidebar

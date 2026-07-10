@@ -26,7 +26,7 @@
 #include <vcl/weld/SpinButton.hxx>
 #include "editfield.hxx"
 #include <config_feature_opencl.h>
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opencl/openclconfig.hxx>
 #endif
 #include <com/sun/star/configuration/ReadWriteAccess.hpp>
@@ -67,7 +67,7 @@ private:
     std::unique_ptr<weld::RadioButton> m_xBtnDate1904;
     std::unique_ptr<weld::Widget> m_xDateImg;
 
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
     OpenCLConfig maConfig;
 #endif
     std::unique_ptr<weld::CheckButton> m_xAllowOpenCL;

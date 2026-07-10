@@ -36,10 +36,14 @@ $(eval $(call gb_Library_use_api,scui,\
 	oovbaapi \
 ))
 
+$(eval $(call gb_Library_add_defs,scui,\
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
+))
+
 $(eval $(call gb_Library_use_externals,scui,\
 	boost_headers \
-	$(call gb_Helper_optional,OPENCL, \
-		clew) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,OPENCL, \
+		clew)) \
 	mdds_headers \
 	icui18n \
 	icuuc \
@@ -55,8 +59,8 @@ $(eval $(call gb_Library_use_libraries,scui,\
 	for \
 	forui \
 	i18nlangtag \
-	$(call gb_Helper_optional,OPENCL, \
-		opencl) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,OPENCL, \
+		opencl)) \
 	sal \
 	sc \
 	sfx \

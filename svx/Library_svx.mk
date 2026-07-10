@@ -40,6 +40,7 @@ $(eval $(call gb_Library_use_custom_headers,svx,\
 
 $(eval $(call gb_Library_add_defs,svx,\
     -DSVX_DLLIMPLEMENTATION \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
 ))
 
 $(eval $(call gb_Library_set_precompiled_header,svx,svx/inc/pch/precompiled_svx))
@@ -53,8 +54,9 @@ $(eval $(call gb_Library_use_libraries,svx,\
     cppu \
     $(call gb_Helper_optional,BREAKPAD, \
 		crashreport) \
-    $(call gb_Helper_optional,DBCONNECTIVITY, \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY, \
         dbtools) \
+    ) \
     docmodel \
     drawinglayercore \
     drawinglayer \
@@ -186,16 +188,18 @@ $(eval $(call gb_Library_add_exception_objects,svx,\
     svx/source/dialog/TableAutoFmtDlg \
     svx/source/dialog/TableStylesDlg \
     svx/source/engine3d/float3d \
-    svx/source/fmcomp/dbaobjectex \
-    svx/source/form/databaselocationinput \
     svx/source/form/dbcharsethelper \
-    $(call gb_Helper_optional,DBCONNECTIVITY,svx/source/form/filtnav) \
     svx/source/form/fmobjfac \
-    svx/source/form/fmPropBrw \
     svx/source/form/fmsrccfg \
-    svx/source/form/fmsrcimp \
-    svx/source/form/tabwin \
     svx/source/form/tbxform \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),, \
+        svx/source/fmcomp/dbaobjectex \
+        svx/source/form/databaselocationinput \
+        $(call gb_Helper_optional,DBCONNECTIVITY,svx/source/form/filtnav) \
+        svx/source/form/fmPropBrw \
+        svx/source/form/fmsrcimp \
+        svx/source/form/tabwin \
+    ) \
     svx/source/items/algitem \
     svx/source/items/autoformathelper \
 	svx/source/items/ehdl \
@@ -286,7 +290,7 @@ $(eval $(call gb_Library_add_exception_objects,svx,\
     svx/source/tbxctrls/tbxdrctl \
     svx/source/tbxctrls/ThemeColorsToolBoxControl \
     svx/source/tbxctrls/verttexttbxctrl \
-    svx/source/uitest/uiobject \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,svx/source/uitest/uiobject) \
     svx/source/unodraw/unoctabl \
     svx/source/unodraw/UnoNamespaceMap \
     svx/source/unodraw/unopool \

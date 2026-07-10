@@ -53,7 +53,9 @@
 #include <editeng/udlnitem.hxx>
 #include <editeng/fontitem.hxx>
 #include <svx/clipfmtitem.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <svx/chinese_translation_unodialog.hxx>
+#endif
 #include <svl/stritem.hxx>
 #include <svl/slstitm.hxx>
 #include <editeng/frmdiritem.hxx>
@@ -1371,11 +1373,14 @@ void SwAnnotationShell::ExecLingu(SfxRequest &rReq)
             break;
         }
         case SID_HANGUL_HANJA_CONVERSION:
+#ifndef SOFFICE_LITE_RUNTIME
             pOLV->StartTextConversion(rReq.GetFrameWeld(), LANGUAGE_KOREAN, LANGUAGE_KOREAN, nullptr,
                     i18n::TextConversionOption::CHARACTER_BY_CHARACTER, true, false);
+#endif
             break;
 
         case SID_CHINESE_CONVERSION:
+#ifndef SOFFICE_LITE_RUNTIME
         {
             //open ChineseTranslationDialog
             rtl::Reference< textconversiondlgs::ChineseTranslation_UnoDialog > xDialog(new textconversiondlgs::ChineseTranslation_UnoDialog({}));
@@ -1399,6 +1404,7 @@ void SwAnnotationShell::ExecLingu(SfxRequest &rReq)
                 pOLV->StartTextConversion(rReq.GetFrameWeld(), nSourceLang, nTargetLang, &aTargetFont, nOptions, false, false);
             }
         }
+#endif
         break;
     }
 

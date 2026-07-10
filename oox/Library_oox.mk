@@ -75,10 +75,12 @@ $(eval $(call gb_Library_use_externals,oox,\
 ))
 else
 ifeq ($(TLS),NSS)
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Library_use_externals,oox,\
        plc4 \
        nss3 \
 ))
+endif
 endif
 endif
 

@@ -27,7 +27,7 @@
 #include <ios/iosinst.hxx>
 #endif
 
-#ifdef MACOSX
+#if defined(MACOSX) && !defined(SOFFICE_LITE_RUNTIME)
 #include <premac.h>
 #include <Metal/Metal.h>
 #include <postmac.h>
@@ -96,6 +96,9 @@ CGImageRef CreateWithSalBitmapAndMask( const SalBitmap& rBitmap, const SalBitmap
 
 bool DefaultMTLDeviceIsSupported()
 {
+#if defined(SOFFICE_LITE_RUNTIME)
+    return false;
+#else
     id<MTLDevice> pMetalDevice = MTLCreateSystemDefaultDevice();
     if (!pMetalDevice || !pMetalDevice.name)
     {
@@ -135,6 +138,7 @@ bool DefaultMTLDeviceIsSupported()
 
     [pMetalDevice release];
     return bRet;
+#endif
 }
 
 void SalInstance::MacStartupWorkarounds()

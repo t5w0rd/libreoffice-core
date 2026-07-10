@@ -11,6 +11,32 @@
 
 #include <vcl/uitest/logger.hxx>
 
+#ifdef SOFFICE_LITE_RUNTIME
+
+UITestLogger::UITestLogger()
+    : mbValid(false)
+{
+    (void)mbValid;
+}
+
+void UITestLogger::logAction(VclPtr<Control> const&, VclEventId) {}
+
+void UITestLogger::logAction(vcl::Window* const&, VclEventId) {}
+
+void UITestLogger::log(std::u16string_view) {}
+
+void UITestLogger::logKeyInput(VclPtr<vcl::Window> const&, const KeyEvent&) {}
+
+void UITestLogger::logEvent(const EventDescription&) {}
+
+UITestLogger& UITestLogger::getInstance()
+{
+    static UITestLogger aLogger;
+    return aLogger;
+}
+
+#else
+
 #include <rtl/bootstrap.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <osl/file.hxx>
@@ -575,5 +601,7 @@ UITestLogger& UITestLogger::getInstance()
 
     return *pSVData->maFrameData.m_pUITestLogger;
 }
+
+#endif
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -52,7 +52,9 @@
 #include <osl/mutex.hxx>
 #include <comphelper/property.hxx>
 #include <comphelper/types.hxx>
+#if !defined(SOFFICE_LITE_RUNTIME)
 #include <connectivity/dbtools.hxx>
+#endif
 #include <vcl/svapp.hxx>
 #include <comphelper/processfactory.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -69,7 +71,9 @@ using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::form::binding;
 using namespace ::com::sun::star::sdbc;
 using namespace ::svxform;
+#if !defined(SOFFICE_LITE_RUNTIME)
 using namespace ::dbtools;
+#endif
 
 
 class ScriptEventListenerWrapper : public cppu::WeakImplHelper< XScriptListener >
@@ -934,12 +938,16 @@ void FmXUndoEnvironment::RemoveElement(const Reference< XInterface >& _rxElement
         Reference< XPropertySet > xFormProperties( xForm, UNO_QUERY );
         if ( xFormProperties.is() )
         {
+#if !defined(SOFFICE_LITE_RUNTIME)
             Reference< XConnection > xDummy;
             if ( !isEmbeddedInDatabase( _rxElement, xDummy ) )
+#endif
+            {
                 // (if there is a connection in the context of the component, setting
                 // a new connection would be vetoed, anyway)
                 // #i34196#
                 xFormProperties->setPropertyValue( FM_PROP_ACTIVE_CONNECTION, Any() );
+            }
         }
     }
 

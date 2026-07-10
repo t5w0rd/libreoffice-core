@@ -50,6 +50,7 @@ $(eval $(call gb_Library_set_include,sd,\
 $(eval $(call gb_Library_add_defs,sd,\
 	-DSD_DLLIMPLEMENTATION \
 	-DSDUI_DLL_NAME=\"$(call gb_Library_get_runtime_filename,$(call gb_Library__get_name,sdui))\" \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
 ))
 
 ifneq ($(strip $(dbg_anim_log)$(DBG_ANIM_LOG)),)
@@ -69,9 +70,9 @@ $(eval $(call gb_Library_use_sdk_api,sd))
 $(eval $(call gb_Library_use_libraries,sd,\
 	avmedia \
 	basegfx \
-	canvastools \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,canvastools) \
 	comphelper \
-	cppcanvas \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,cppcanvas) \
 	cppu \
 	cppuhelper \
 	docmodel \
@@ -81,7 +82,7 @@ $(eval $(call gb_Library_use_libraries,sd,\
 	fwk \
 	i18nlangtag \
 	i18nutil \
-	icg \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,icg) \
 	msfilter \
 	oox \
 	sal \
@@ -95,13 +96,13 @@ $(eval $(call gb_Library_use_libraries,sd,\
 	svt \
 	svxcore \
 	svx \
-	textconversiondlgs \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,textconversiondlgs) \
 	tk \
 	tl \
 	ucbhelper \
 	utl \
 	vcl \
-	$(if $(ENABLE_NSS),xmlsecurity) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(ENABLE_NSS),xmlsecurity)) \
 ))
 
 $(eval $(call gb_Library_use_externals,sd,\
@@ -183,7 +184,7 @@ $(eval $(call gb_Library_add_exception_objects,sd,\
 	sd/source/core/undo/undomanager \
 	sd/source/core/undo/undoobjects \
 	sd/source/core/undoanim \
-	sd/source/filter/cgm/sdcgmfilter \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sd/source/filter/cgm/sdcgmfilter) \
     sd/source/filter/eppt/eppt \
     sd/source/filter/eppt/epptso \
     sd/source/filter/eppt/escherex \
@@ -439,7 +440,7 @@ $(eval $(call gb_Library_add_exception_objects,sd,\
 	sd/source/ui/tools/SlideshowLayerRenderer \
 	sd/source/ui/tools/SlotStateListener \
 	sd/source/ui/tools/TimerBasedTaskExecution \
-	sd/source/ui/uitest/uiobject \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sd/source/ui/uitest/uiobject) \
 	sd/source/ui/unoidl/DrawController \
 	sd/source/ui/unoidl/SdUnoDrawView \
 	sd/source/ui/unoidl/SdUnoOutlineView \

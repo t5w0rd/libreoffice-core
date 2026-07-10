@@ -24,7 +24,9 @@
 #include <osl/mutex.hxx>
 #include <toolkit/helper/vclunohelper.hxx>
 #include <vcl/window.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <cppcanvas/vclfactory.hxx>
+#endif
 #include <com/sun/star/rendering/XSpriteCanvas.hpp>
 #include <comphelper/servicehelper.hxx>
 
@@ -115,6 +117,7 @@ Reference<rendering::XCanvas> Pane::CreateCanvas()
 {
     Reference<rendering::XCanvas> xCanvas;
 
+#ifndef SOFFICE_LITE_RUNTIME
     if (mpWindow != nullptr)
     {
         ::cppcanvas::SpriteCanvasSharedPtr pCanvas (
@@ -122,6 +125,7 @@ Reference<rendering::XCanvas> Pane::CreateCanvas()
         if (pCanvas)
             xCanvas.set(pCanvas->getUNOSpriteCanvas());
     }
+#endif
 
     return xCanvas;
 }

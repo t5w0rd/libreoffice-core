@@ -18,7 +18,7 @@ endif
 ifeq ($(gb_Side),host)
 
 $(eval $(call gb_Module_add_targets,shell,\
-	$(if $(filter-out MACOSX WNT,$(OS)),Library_desktopbe) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter-out MACOSX WNT,$(OS)),Library_desktopbe)) \
 	Library_localebe \
 ))
 
@@ -50,7 +50,7 @@ $(eval $(call gb_Module_add_targets,shell,\
 	Executable_regsvrex \
 	Executable_senddoc \
 	Library_smplmail \
-	Library_wininetbe \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,Library_wininetbe) \
 	Library_jumplist \
 	Executable_spsupp_helper \
 ))
@@ -90,9 +90,11 @@ endif
 endif
 
 ifeq ($(OS),MACOSX)
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_targets,shell,\
 	Library_macbe \
 ))
+endif
 endif
 
 ifeq ($(filter DESKTOP,$(BUILD_TYPE)),DESKTOP)

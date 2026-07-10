@@ -674,7 +674,7 @@ void ScFormulaCfg::ImplCommit()
             break;
         }
     }
-#if !HAVE_FEATURE_OPENCL
+#if !HAVE_FEATURE_OPENCL || defined(SOFFICE_LITE_RUNTIME)
     (void) bSetOpenCL;
 #else
     if(bSetOpenCL)

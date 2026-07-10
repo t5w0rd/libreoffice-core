@@ -40,7 +40,9 @@
 #include <drawdoc.hxx>
 #include <WindowUpdater.hxx>
 #include <ViewShellBase.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <uiobject.hxx>
+#endif
 
 #include <officecfg/Office/Common.hxx>
 #include <sal/log.hxx>
@@ -1040,10 +1042,14 @@ void Window::LogicInvalidate(const ::tools::Rectangle* pRectangle)
 
 FactoryFunction Window::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     if (get_id() == "impress_win")
         return ImpressWindowUIObject::create;
 
     return WindowUIObject::create;
+#endif
 }
 
 } // end of namespace sd

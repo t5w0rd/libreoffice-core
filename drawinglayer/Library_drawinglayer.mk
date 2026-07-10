@@ -30,7 +30,7 @@ $(eval $(call gb_Library_use_externals,drawinglayer,\
 	$(if $(USE_HEADLESS_CODE), cairo) \
 ))
 
-ifneq ($(ENABLE_WASM_STRIP_CANVAS),TRUE)
+ifeq ($(ENABLE_WASM_STRIP_CANVAS)-$(SOFFICE_LITE_RUNTIME),-)
 $(eval $(call gb_Library_use_libraries,drawinglayer,\
     canvastools \
     cppcanvas \

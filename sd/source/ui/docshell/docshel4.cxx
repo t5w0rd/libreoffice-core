@@ -75,7 +75,9 @@
 #include <OutlineViewShell.hxx>
 #include <sdxmlwrp.hxx>
 #include <sdpptwrp.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <sdcgmfilter.hxx>
+#endif
 #include <sdgrffilter.hxx>
 #include <sdhtmlfilter.hxx>
 #include <sdpdffilter.hxx>
@@ -559,12 +561,14 @@ bool DrawDocShell::ConvertFrom( SfxMedium& rMedium )
         ErrCode nError = ERRCODE_NONE;
         bRet = SdXMLFilter( rMedium, *this, SdXMLFilterMode::Normal, SOFFICE_FILEFORMAT_60 ).Import( nError );
     }
+#ifndef SOFFICE_LITE_RUNTIME
     else if (aFilterName == "CGM - Computer Graphics Metafile")
     {
         mpDoc->CreateFirstPages();
         mpDoc->StopWorkStartupDelay();
         bRet = SdCGMFilter( rMedium, *this ).Import();
     }
+#endif
     else if (aFilterName == "draw_pdf_import")
     {
         mpDoc->CreateFirstPages();
@@ -692,10 +696,12 @@ bool DrawDocShell::ConvertTo( SfxMedium& rMedium )
             xFilter = std::make_unique<SdPPTFilter>(rMedium, *this);
             static_cast<SdPPTFilter*>(xFilter.get())->PreSaveBasic();
         }
+#ifndef SOFFICE_LITE_RUNTIME
         else if ( aTypeName.indexOf( "CGM_Computer_Graphics_Metafile" ) >= 0 )
         {
             xFilter = std::make_unique<SdCGMFilter>(rMedium, *this);
         }
+#endif
         else if( aTypeName.indexOf( "draw8" ) >= 0 ||
                  aTypeName.indexOf( "impress8" ) >= 0 )
         {

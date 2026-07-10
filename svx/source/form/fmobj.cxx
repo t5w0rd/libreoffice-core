@@ -624,11 +624,13 @@ bool FmFormObj::EndCreate( SdrDragStat& rStat, SdrCreateCmd eCmd )
             }
         }
 
+#if !defined(SOFFICE_LITE_RUNTIME)
         FmFormView* pView( dynamic_cast< FmFormView* >( rStat.GetView() ) );
         FmXFormView* pViewImpl = pView ? pView->GetImpl() : nullptr;
         OSL_ENSURE( pViewImpl, "FmFormObj::EndCreate: no view!?" );
         if ( pViewImpl )
             pViewImpl->onCreatedFormObject( *this );
+#endif
     }
     return bResult;
 }
@@ -639,11 +641,13 @@ void FmFormObj::BrkCreate( SdrDragStat& rStat )
     SdrUnoObj::BrkCreate( rStat );
     impl_isolateControlModel_nothrow();
 
+#if !defined(SOFFICE_LITE_RUNTIME)
     FmFormView* pView( dynamic_cast< FmFormView* >( rStat.GetView() ) );
     FmXFormView* pViewImpl = pView ? pView->GetImpl() : nullptr;
     OSL_ENSURE( pViewImpl, "FmFormObj::EndCreate: no view!?" );
     if ( pViewImpl )
         pViewImpl->breakCreateFormObject();
+#endif
 }
 
 

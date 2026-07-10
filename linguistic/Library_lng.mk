@@ -55,7 +55,7 @@ $(eval $(call gb_Library_use_externals,lng,\
 	boost_headers \
 	icuuc \
 	icu_headers \
-	$(if $(ENABLE_CURL),curl) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(ENABLE_CURL),curl)) \
 ))
 
 $(eval $(call gb_Library_add_exception_objects,lng,\

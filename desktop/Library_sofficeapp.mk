@@ -21,7 +21,7 @@ $(eval $(call gb_Library_use_externals,sofficeapp, \
     icui18n \
     icuuc \
     $(if $(ENABLE_BREAKPAD),breakpad) \
-    $(if $(filter OPENCL,$(BUILD_TYPE)),clew) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter OPENCL,$(BUILD_TYPE)),clew)) \
     boost_headers \
     dbus \
     $(if $(ENABLE_CURL), \
@@ -52,6 +52,7 @@ $(eval $(call gb_Library_add_defs,sofficeapp,\
     -DDESKTOP_DLLIMPLEMENTATION \
     $(if $(filter WNT,$(OS)),-DENABLE_QUICKSTART_APPLET) \
     $(if $(filter MACOSX,$(OS)),-DENABLE_QUICKSTART_APPLET) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
 ))
 
 $(eval $(call gb_Library_set_precompiled_header,sofficeapp,desktop/inc/pch/precompiled_sofficeapp))
@@ -67,7 +68,7 @@ $(eval $(call gb_Library_use_libraries,sofficeapp,\
     editeng \
     fwk \
     i18nlangtag \
-    $(if $(filter OPENCL,$(BUILD_TYPE)),opencl) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter OPENCL,$(BUILD_TYPE)),opencl)) \
     sal \
     salhelper \
     sb \
@@ -126,7 +127,7 @@ $(eval $(call gb_Library_add_exception_objects,sofficeapp,\
     desktop/source/app/langselect \
     desktop/source/app/lockfile2 \
     desktop/source/app/officeipcthread \
-    desktop/source/app/opencl \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,desktop/source/app/opencl) \
     desktop/source/app/sofficemain \
     $(if $(ENABLE_ONLINE_UPDATE_MAR),\
         desktop/source/app/updater )\

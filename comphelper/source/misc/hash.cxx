@@ -18,11 +18,11 @@
 #include <sstream>
 #include <iomanip>
 
-#if USE_TLS_NSS
+#if USE_TLS_NSS && !defined(SOFFICE_LITE_RUNTIME)
 #include <nss.h>
 #include <nspr.h>
 #include <sechash.h>
-#elif USE_TLS_OPENSSL
+#elif USE_TLS_OPENSSL && !defined(SOFFICE_LITE_RUNTIME)
 #include <openssl/evp.h>
 #include <openssl/sha.h>
 #endif // USE_TLS_OPENSSL
@@ -43,7 +43,7 @@ std::string hashToString(const std::vector<unsigned char>& rHash)
 struct HashImpl
 {
 
-#if USE_TLS_NSS
+#if USE_TLS_NSS && !defined(SOFFICE_LITE_RUNTIME)
     HASHContext* mpContext;
 
     HASH_HashType getNSSType() const
@@ -64,7 +64,7 @@ struct HashImpl
 
         return HASH_AlgNULL;
     }
-#elif USE_TLS_OPENSSL
+#elif USE_TLS_OPENSSL && !defined(SOFFICE_LITE_RUNTIME)
     EVP_MD_CTX* mpContext;
 
     const EVP_MD* getOpenSSLType() const
@@ -93,7 +93,7 @@ struct HashImpl
         meType(eType)
     {
 
-#if USE_TLS_NSS
+#if USE_TLS_NSS && !defined(SOFFICE_LITE_RUNTIME)
         if (!NSS_IsInitialized())
         {
             auto const e = NSS_NoDB_Init(nullptr);
@@ -105,7 +105,7 @@ struct HashImpl
             }
         }
         mpContext = HASH_Create(getNSSType());
-#elif USE_TLS_OPENSSL
+#elif USE_TLS_OPENSSL && !defined(SOFFICE_LITE_RUNTIME)
         mpContext = EVP_MD_CTX_create();
 #endif
 
@@ -114,18 +114,18 @@ struct HashImpl
 
     void initialize()
     {
-#if USE_TLS_NSS
+#if USE_TLS_NSS && !defined(SOFFICE_LITE_RUNTIME)
         HASH_Begin(mpContext);
-#elif USE_TLS_OPENSSL
+#elif USE_TLS_OPENSSL && !defined(SOFFICE_LITE_RUNTIME)
         EVP_DigestInit_ex(mpContext, getOpenSSLType(), nullptr);
 #endif
     }
 
     ~HashImpl()
     {
-#if USE_TLS_NSS
+#if USE_TLS_NSS && !defined(SOFFICE_LITE_RUNTIME)
         HASH_Destroy(mpContext);
-#elif USE_TLS_OPENSSL
+#elif USE_TLS_OPENSSL && !defined(SOFFICE_LITE_RUNTIME)
         EVP_MD_CTX_destroy(mpContext);
 #endif
     }
@@ -142,9 +142,9 @@ Hash::~Hash()
 
 void Hash::update(const void* pInput, size_t length)
 {
-#if USE_TLS_NSS
+#if USE_TLS_NSS && !defined(SOFFICE_LITE_RUNTIME)
     HASH_Update(mpImpl->mpContext, static_cast<const unsigned char*>(pInput), length);
-#elif USE_TLS_OPENSSL
+#elif USE_TLS_OPENSSL && !defined(SOFFICE_LITE_RUNTIME)
     EVP_DigestUpdate(mpImpl->mpContext, pInput, length);
 #else
     (void)pInput;
@@ -161,9 +161,9 @@ std::vector<unsigned char> Hash::finalize()
 {
     std::vector<unsigned char> hash(getLength(), 0);
     unsigned int digestWrittenLength;
-#if USE_TLS_NSS
+#if USE_TLS_NSS && !defined(SOFFICE_LITE_RUNTIME)
     HASH_End(mpImpl->mpContext, hash.data(), &digestWrittenLength, getLength());
-#elif USE_TLS_OPENSSL
+#elif USE_TLS_OPENSSL && !defined(SOFFICE_LITE_RUNTIME)
     EVP_DigestFinal_ex(mpImpl->mpContext, hash.data(), &digestWrittenLength);
 #else
     (void)digestWrittenLength;

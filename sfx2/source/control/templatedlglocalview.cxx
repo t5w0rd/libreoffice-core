@@ -13,7 +13,9 @@
 #include <inputdlg.hxx>
 #include <templateviewitem.hxx>
 #include <sfx2/sfxresid.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <sfx2/uiobject.hxx>
+#endif
 #include <templatecontaineritem.hxx>
 #include <sfx2/strings.hrc>
 #include <vcl/commandevent.hxx>
@@ -430,7 +432,11 @@ IMPL_LINK(TemplateDlgLocalView, KeyPressHdl, const KeyEvent&, rKEvt, bool)
 
 FactoryFunction TemplateDlgLocalView::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return TemplateDlgLocalViewUIObject::create;
+#endif
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -23,11 +23,13 @@
 
 #include <SalYieldMutex.hxx>
 
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
 #include <vcl/opengl/OpenGLContext.hxx>
+#endif
 
 SalYieldMutex::SalYieldMutex()
 {
-#if HAVE_FEATURE_OPENGL
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
     SetBeforeReleaseHandler(&OpenGLContext::prepareForYield);
 #endif
 }

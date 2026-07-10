@@ -33,8 +33,10 @@
 #include <basegfx/matrix/b2dhommatrixtools.hxx>
 #include <basegfx/matrix/b2dhommatrix.hxx>
 
+#ifndef SOFFICE_LITE_RUNTIME
 #include <cppcanvas/vclfactory.hxx>
 #include <cppcanvas/basegfxfactory.hxx>
+#endif
 #include <basegfx/utils/canvastools.hxx>
 
 #include <toolkit/helper/vclunohelper.hxx>
@@ -100,7 +102,11 @@ SlideShowView::SlideShowView( ShowWindow&     rOutputWindow,
                               AnimationMode   eAnimationMode,
                               SlideshowImpl*  pSlideShow,
                               bool            bFullScreen )
+#ifndef SOFFICE_LITE_RUNTIME
 :   mpCanvas( ::cppcanvas::VCLFactory::createSpriteCanvas( rOutputWindow ) ),
+#else
+:   mxSpriteCanvas(),
+#endif
     mxWindow( VCLUnoHelper::GetInterface( &rOutputWindow ), uno::UNO_SET_THROW ),
     mxWindowPeer( mxWindow, uno::UNO_QUERY_THROW ),
     mpSlideShow( pSlideShow ),
@@ -154,7 +160,11 @@ void SlideShowView::disposing(std::unique_lock<std::mutex>& rGuard)
             mxWindow->removeMouseMotionListener( this );
     }
 
+#ifndef SOFFICE_LITE_RUNTIME
     mpCanvas.reset();
+#else
+    mxSpriteCanvas.clear();
+#endif
     mxWindow.clear();
 
     // clear all listener containers
@@ -227,11 +237,16 @@ Reference< rendering::XSpriteCanvas > SAL_CALL SlideShowView::getCanvas(  )
 {
     std::unique_lock aGuard( m_aMutex );
 
+#ifndef SOFFICE_LITE_RUNTIME
     return mpCanvas ? mpCanvas->getUNOSpriteCanvas() : Reference< rendering::XSpriteCanvas >();
+#else
+    return mxSpriteCanvas;
+#endif
 }
 
 void SAL_CALL SlideShowView::clear()
 {
+#ifndef SOFFICE_LITE_RUNTIME
     // paint background in black
     std::unique_lock aGuard( m_aMutex );
     SolarMutexGuard aSolarGuard;
@@ -252,6 +267,7 @@ void SAL_CALL SlideShowView::clear()
         pPolyPoly->setRGBAFillColor( 0x000000FFU );
         pPolyPoly->draw();
     }
+#endif
 }
 
 geometry::IntegerSize2D SAL_CALL SlideShowView::getTranslationOffset( )

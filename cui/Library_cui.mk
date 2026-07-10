@@ -21,6 +21,7 @@ $(eval $(call gb_Library_set_precompiled_header,cui,cui/inc/pch/precompiled_cui)
 
 $(eval $(call gb_Library_add_defs,cui,\
     -DCUI_DLLIMPLEMENTATION \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
 ))
 
 $(eval $(call gb_Library_use_custom_headers,cui,\
@@ -46,8 +47,8 @@ $(eval $(call gb_Library_use_libraries,cui,\
     $(if $(ENABLE_JAVA), \
         jvmfwk) \
     lng \
-	$(call gb_Helper_optional,OPENCL, \
-		opencl) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,OPENCL, \
+		opencl)) \
     sal \
     salhelper \
     sax \
@@ -70,8 +71,8 @@ $(eval $(call gb_Library_use_libraries,cui,\
 
 $(eval $(call gb_Library_use_externals,cui,\
 	boost_headers \
-	$(call gb_Helper_optional,OPENCL,\
-		clew) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,OPENCL,\
+		clew)) \
     icuuc \
     icu_headers \
     libxml2 \
@@ -118,7 +119,7 @@ $(eval $(call gb_Library_add_exception_objects,cui,\
     cui/source/dialogs/about \
     $(call gb_Helper_optional,EXTENSIONS, \
         cui/source/dialogs/AdditionsDialog) \
-    cui/source/dialogs/cuifmsearch \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,cui/source/dialogs/cuifmsearch) \
     cui/source/dialogs/cuigaldlg \
     cui/source/dialogs/cuigrfflt \
     cui/source/dialogs/cuiimapwnd \
@@ -144,7 +145,7 @@ $(eval $(call gb_Library_add_exception_objects,cui,\
     cui/source/dialogs/postdlg \
     cui/source/dialogs/querydialog \
     cui/source/dialogs/QrCodeGenDialog \
-    cui/source/dialogs/GraphicTestsDialog \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,cui/source/dialogs/GraphicTestsDialog) \
     cui/source/dialogs/ImageViewerDialog \
     cui/source/dialogs/scriptdlg \
     $(call gb_Helper_optional,SCRIPTING, \

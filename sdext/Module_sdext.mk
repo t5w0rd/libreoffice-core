@@ -9,6 +9,8 @@
 
 $(eval $(call gb_Module_Module,sdext))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
+
 $(eval $(call gb_Module_add_targets,sdext,\
     Library_PresentationMinimizer \
 ))
@@ -35,6 +37,8 @@ $(eval $(call gb_Module_add_check_targets,sdext,\
     Executable_pdf2xml \
     Executable_pdfunzip \
 ))
+endif
+
 endif
 
 # vim:set noet sw=4 ts=4:

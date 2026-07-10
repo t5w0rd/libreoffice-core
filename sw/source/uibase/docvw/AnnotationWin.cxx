@@ -25,7 +25,9 @@
 
 #include <strings.hrc>
 
+#ifndef SOFFICE_LITE_RUNTIME
 #include <uiobject.hxx>
+#endif
 
 #include <vcl/svapp.hxx>
 #include <vcl/uitest/logger.hxx>
@@ -570,7 +572,11 @@ tools::Time SwAnnotationWin::GetTime() const
 
 FactoryFunction SwAnnotationWin::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return CommentUIObject::create;
+#endif
 }
 
 } // end of namespace sw::annotation

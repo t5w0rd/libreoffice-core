@@ -24,6 +24,7 @@
 #include <unotxdoc.hxx>
 #include <sfx2/app.hxx>
 #include <com/sun/star/sdb/CommandType.hpp>
+#include <com/sun/star/sdb/XDatabaseContext.hpp>
 #include <com/sun/star/sdb/XDocumentDataSource.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/XEventListener.hpp>
@@ -99,9 +100,11 @@
 #include <i18nlangtag/languagetag.hxx>
 #include <com/sun/star/util/XNumberFormatTypes.hpp>
 #include <svl/numuno.hxx>
+#if !defined(SOFFICE_LITE_RUNTIME)
 #include <connectivity/dbtools.hxx>
 #include <connectivity/dbconversion.hxx>
 #include <connectivity/dbexception.hxx>
+#endif
 #include <unotools/charclass.hxx>
 #include <comphelper/diagnose_ex.hxx>
 
@@ -179,6 +182,27 @@ static SfxObjectShell* lcl_CreateWorkingDocument(
     const vcl::Window *pSourceWindow,
     SwDBManager** const ppDBManager,
     SwView** const pView, SwWrtShell** const pWrtShell, rtl::Reference<SwDoc>* const pDoc );
+
+static uno::Reference<sdbc::XDataSource> lcl_getDataSource(
+    const OUString& rDataSource,
+    const uno::Reference<uno::XComponentContext>& xContext)
+{
+    uno::Reference<sdbc::XDataSource> xDataSource;
+    if (rDataSource.isEmpty())
+        return xDataSource;
+
+    try
+    {
+        uno::Reference<sdb::XDatabaseContext> xDatabaseContext(sdb::DatabaseContext::create(xContext));
+        if (xDatabaseContext.is() && xDatabaseContext->hasByName(rDataSource))
+            xDatabaseContext->getByName(rDataSource) >>= xDataSource;
+    }
+    catch (const uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("sw.mailmerge", "lcl_getDataSource()");
+    }
+    return xDataSource;
+}
 
 static bool lcl_getCountFromResultSet( sal_Int32& rCount, const SwDSParam* pParam )
 {
@@ -1841,7 +1865,11 @@ sal_uInt32 SwDBManager::GetColumnFormat( uno::Reference< sdbc::XDataSource> cons
             SAL_WARN("sw.mailmerge", "no FormatKey property found");
         }
         if(bUseDefault)
+#if defined(SOFFICE_LITE_RUNTIME)
+            nRet = pNFormatr->GetFormatIndex(NF_NUMBER_STANDARD, LANGUAGE_SYSTEM);
+#else
             nRet = dbtools::getDefaultNumberFormat(xColumn, xDocNumberFormatTypes,  aLocale);
+#endif
     }
     return nRet;
 }
@@ -1897,7 +1925,7 @@ uno::Reference< sdbc::XConnection> SwDBManager::GetConnection(const OUString& rD
     const uno::Reference< uno::XComponentContext >& xContext( ::comphelper::getProcessComponentContext() );
     try
     {
-        uno::Reference<sdb::XCompletedConnection> xComplConnection(dbtools::getDataSource(rDataSource, xContext), uno::UNO_QUERY);
+        uno::Reference<sdb::XCompletedConnection> xComplConnection(lcl_getDataSource(rDataSource, xContext), uno::UNO_QUERY);
         if ( !xComplConnection )
             return xConnection;
         rxSource.set(xComplConnection, uno::UNO_QUERY);
@@ -2007,6 +2035,21 @@ OUString SwDBManager::GetDBField(uno::Reference<beans::XPropertySet> const & xCo
 
             try
             {
+#if defined(SOFFICE_LITE_RUNTIME)
+                if (rDBFormatData.xFormatter.is())
+                {
+                    double fVal = xColumn->getDouble();
+                    if (!xColumn->wasNull())
+                    {
+                        if (pNumber)
+                            *pNumber = fVal;
+                        sal_Int32 nFormat = xColumnProps->getPropertyValue(u"FormatKey"_ustr).get<sal_Int32>();
+                        sRet = rDBFormatData.xFormatter->convertNumberToString(nFormat, fVal);
+                    }
+                }
+                if (sRet.isEmpty())
+                    sRet = xColumn->getString();
+#else
                 sRet = dbtools::DBTypeConversion::getFormattedValue(
                     xColumnProps,
                     rDBFormatData.xFormatter,
@@ -2020,6 +2063,7 @@ OUString SwDBManager::GetDBField(uno::Reference<beans::XPropertySet> const & xCo
                         *pNumber = fVal;
                     }
                 }
+#endif
             }
             catch (const uno::Exception&)
             {
@@ -2264,7 +2308,11 @@ static bool lcl_ToNextRecord( SwDSParam* pParam, const SwDBNextRecord action )
             if( !pParam->bEndOfDB && nBefore == pParam->xResultSet->getRow() )
             {
                 // next returned true but it didn't move
+#if defined(SOFFICE_LITE_RUNTIME)
+                throw uno::RuntimeException(u"Result set did not advance"_ustr);
+#else
                 ::dbtools::throwFunctionSequenceException( pParam->xResultSet );
+#endif
             }
         }
 
@@ -3062,7 +3110,7 @@ void SwDBManager::InsertText(SwWrtShell& rSh,
     if(xChild.is())
         xSource.set(xChild->getParent(), uno::UNO_QUERY);
     if(!xSource.is())
-        xSource = dbtools::getDataSource(sDataSource, xContext);
+        xSource = lcl_getDataSource(sDataSource, xContext);
     uno::Reference< sdbcx::XColumnsSupplier > xColSupp( xResSet, uno::UNO_QUERY );
     SwDBData aDBData;
     aDBData.sDataSource = sDataSource;
@@ -3107,7 +3155,7 @@ uno::Reference<sdbc::XDataSource> SwDBManager::getDataSourceAsParent(const uno::
         if ( xChild.is() )
             xSource.set(xChild->getParent(), uno::UNO_QUERY);
         if ( !xSource.is() )
-            xSource = dbtools::getDataSource(_sDataSourceName, ::comphelper::getProcessComponentContext());
+            xSource = lcl_getDataSource(_sDataSourceName, ::comphelper::getProcessComponentContext());
     }
     catch (const uno::Exception&)
     {

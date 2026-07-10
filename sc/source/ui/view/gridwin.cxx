@@ -128,7 +128,9 @@
 #include <markdata.hxx>
 #include <externalrefmgr.hxx>
 #include <spellcheckcontext.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <uiobject.hxx>
+#endif
 #include <undoblk.hxx>
 #include <datamapper.hxx>
 #include <inputopt.hxx>
@@ -7643,7 +7645,11 @@ ScViewData& ScGridWindow::getViewData()
 
 FactoryFunction ScGridWindow::GetUITestFactory() const
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
     return ScGridWinUIObject::create;
+#endif
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

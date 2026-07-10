@@ -87,7 +87,7 @@
 #include <comphelper/string.hxx>
 #include <cppuhelper/queryinterface.hxx>
 #include <cppuhelper/supportsservice.hxx>
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opencl/platforminfo.hxx>
 #endif
 #include <sfx2/lokhelper.hxx>
@@ -3964,7 +3964,7 @@ void ScModelObj::enableOpenCL(sal_Bool bEnable)
         aConfig.setOpenCLConfigToDefault();
     ScInterpreter::SetGlobalConfig(aConfig);
 
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
     sc::FormulaGroupInterpreter::switchOpenCLDevice(u"", true);
 #endif
 
@@ -3982,7 +3982,7 @@ void ScModelObj::enableAutomaticDeviceSelection(sal_Bool bForce)
     ScFormulaOptions aOptions = mod->GetFormulaOptions();
     aOptions.SetCalcConfig(aConfig);
     mod->SetFormulaOptions(aOptions);
-#if !HAVE_FEATURE_OPENCL
+#if !HAVE_FEATURE_OPENCL || defined(SOFFICE_LITE_RUNTIME)
     (void) bForce;
 #else
     sc::FormulaGroupInterpreter::switchOpenCLDevice(u"", true, bForce);
@@ -4005,7 +4005,7 @@ void ScModelObj::selectOpenCLDevice( sal_Int32 nPlatform, sal_Int32 nDevice )
     if(nPlatform < 0 || nDevice < 0)
         throw uno::RuntimeException();
 
-#if !HAVE_FEATURE_OPENCL
+#if !HAVE_FEATURE_OPENCL || defined(SOFFICE_LITE_RUNTIME)
     throw uno::RuntimeException();
 #else
     std::vector<OpenCLPlatformInfo> aPlatformInfo;
@@ -4023,7 +4023,7 @@ void ScModelObj::selectOpenCLDevice( sal_Int32 nPlatform, sal_Int32 nDevice )
 
 sal_Int32 ScModelObj::getPlatformID()
 {
-#if !HAVE_FEATURE_OPENCL
+#if !HAVE_FEATURE_OPENCL || defined(SOFFICE_LITE_RUNTIME)
     return -1;
 #else
     sal_Int32 nPlatformId;
@@ -4035,7 +4035,7 @@ sal_Int32 ScModelObj::getPlatformID()
 
 sal_Int32 ScModelObj::getDeviceID()
 {
-#if !HAVE_FEATURE_OPENCL
+#if !HAVE_FEATURE_OPENCL || defined(SOFFICE_LITE_RUNTIME)
     return -1;
 #else
     sal_Int32 nPlatformId;
@@ -4047,7 +4047,7 @@ sal_Int32 ScModelObj::getDeviceID()
 
 uno::Sequence< sheet::opencl::OpenCLPlatform > ScModelObj::getOpenCLPlatforms()
 {
-#if !HAVE_FEATURE_OPENCL
+#if !HAVE_FEATURE_OPENCL || defined(SOFFICE_LITE_RUNTIME)
     return uno::Sequence<sheet::opencl::OpenCLPlatform>();
 #else
     std::vector<OpenCLPlatformInfo> aPlatformInfo;

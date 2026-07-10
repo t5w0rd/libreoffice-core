@@ -25,7 +25,9 @@
 #include <com/sun/star/util/XModifyListener.hpp>
 #include <com/sun/star/awt/XPaintListener.hpp>
 #include <com/sun/star/presentation/XSlideShowView.hpp>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <cppcanvas/spritecanvas.hxx>
+#endif
 #include <cppuhelper/weakref.hxx>
 
 #include <slideshow.hxx>
@@ -156,7 +158,11 @@ private:
 
     void disposingImpl( std::unique_lock<std::mutex>& );
 
-    ::cppcanvas::SpriteCanvasSharedPtr                    mpCanvas;
+#ifndef SOFFICE_LITE_RUNTIME
+    ::cppcanvas::SpriteCanvasSharedPtr       mpCanvas;
+#else
+    css::uno::Reference<css::rendering::XSpriteCanvas> mxSpriteCanvas;
+#endif
     css::uno::Reference< css::awt::XWindow >              mxWindow;
     css::uno::Reference< css::awt::XWindowPeer >          mxWindowPeer;
     css::uno::Reference< css::awt::XPointer >             mxPointer;

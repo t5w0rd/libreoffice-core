@@ -9,20 +9,24 @@
 
 $(eval $(call gb_Module_Module,extensions))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_l10n_targets,extensions,\
 	AllLangMoTarget_pcr \
 ))
+endif
 
 ifeq (,$(DISABLE_DYNLOADING))
 $(eval $(call gb_Module_add_targets,extensions,\
-	Library_abp \
 	Library_scn \
 	$(if $(filter WNT,$(OS)), \
 		Library_WinUserInfoBe \
 		$(if $(CXX_X86_BINARY),Executable_twain32shim) \
 	) \
-	UIConfig_sabpilot \
 	UIConfig_scanner \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),, \
+		Library_abp \
+		UIConfig_sabpilot \
+	) \
 ))
 endif
 
@@ -38,6 +42,7 @@ $(eval $(call gb_Module_add_targets,extensions,\
 ))
 endif
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_targets,extensions,\
 	Library_bib \
 ))
@@ -45,14 +50,17 @@ $(eval $(call gb_Module_add_targets,extensions,\
 $(eval $(call gb_Module_add_check_targets,extensions,\
     CppunitTest_extensions_bibliography \
 ))
+endif
 
 ifneq (,$(filter DBCONNECTIVITY,$(BUILD_TYPE)))
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_targets,extensions,\
 	Library_dbp \
 	Library_pcr \
 	UIConfig_sbibliography \
 	UIConfig_spropctrlr \
 ))
+endif
 endif
 
 ifneq (,$(filter DESKTOP,$(BUILD_TYPE)))

@@ -23,7 +23,9 @@
 
 #include <PresenterHelper.hxx>
 #include "PresenterCanvas.hxx"
+#ifndef SOFFICE_LITE_RUNTIME
 #include <cppcanvas/vclfactory.hxx>
+#endif
 #include <cppuhelper/supportsservice.hxx>
 #include <com/sun/star/awt/XVclWindowPeer.hpp>
 #include <com/sun/star/uno/XComponentContext.hpp>
@@ -107,6 +109,11 @@ Reference<rendering::XBitmap> PresenterHelper::loadBitmap (
     std::u16string_view sId,
     const Reference<rendering::XCanvas>& rxCanvas)
 {
+#ifdef SOFFICE_LITE_RUNTIME
+    (void)sId;
+    (void)rxCanvas;
+    return nullptr;
+#else
     if ( ! rxCanvas.is())
         return nullptr;
 
@@ -334,6 +341,7 @@ Reference<rendering::XBitmap> PresenterHelper::loadBitmap (
     }
 
     return nullptr;
+#endif
 }
 
 void PresenterHelper::captureMouse (

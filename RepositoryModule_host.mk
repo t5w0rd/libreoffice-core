@@ -28,7 +28,7 @@ $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 endif
 
 # WASM_CANVAS change
-ifneq ($(ENABLE_WASM_STRIP_CANVAS),TRUE)
+ifeq ($(ENABLE_WASM_STRIP_CANVAS)-$(SOFFICE_LITE_RUNTIME),-)
 $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 	canvas \
 	cppcanvas \
@@ -36,9 +36,11 @@ $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 endif
 
 ifneq ($(ENABLE_WASM_STRIP_DBACCESS),TRUE)
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 	dbaccess \
 ))
+endif
 endif
 
 ifneq ($(ENABLE_WASM_STRIP_ACCESSIBILITY),TRUE)
@@ -85,11 +87,11 @@ $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 	filter \
 	$(call gb_Helper_optional,DBCONNECTIVITY,forms) \
 	formula \
-	$(call gb_Helper_optional,DESKTOP,fpicker) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DESKTOP,fpicker)) \
 	framework \
     $(call gb_Helper_optionals_or,HELPTOOLS XMLHELP,helpcompiler) \
 	$(call gb_Helper_optional,HELP,helpcontent2) \
-	hwpfilter \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,hwpfilter) \
 	i18nlangtag \
 	i18npool \
 	i18nutil \
@@ -105,7 +107,7 @@ $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 	libreofficekit \
 	lingucomponent \
 	linguistic \
-	lotuswordpro \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,lotuswordpro) \
 	$(call gb_Helper_optional,DESKTOP,l10ntools) \
 	net_ure \
 	$(call gb_Helper_optional,NLPSOLVER,nlpsolver) \
@@ -124,8 +126,8 @@ $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 	readlicense_oo \
 	registry \
 	remotebridges \
-	reportbuilder \
-	$(call gb_Helper_optional,DBCONNECTIVITY,reportdesign) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,reportbuilder) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY,reportdesign)) \
 	ridljar \
 	rust_uno \
 	sal \
@@ -140,14 +142,12 @@ $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 	scripting \
     $(if $(ENABLE_WASM_STRIP_BASIC_DRAW_MATH_IMPRESS),, \
 	sd \
-	sdext \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sdext) \
     ) \
 	$(call gb_Helper_optional,DESKTOP,setup_native) \
 	sfx2 \
 	shell \
-    $(if $(ENABLE_WASM_STRIP_BASIC_DRAW_MATH_IMPRESS),, \
-	slideshow \
-    ) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(ENABLE_WASM_STRIP_BASIC_DRAW_MATH_IMPRESS),,slideshow)) \
 	smoketest \
 	solenv \
 	soltools \
@@ -187,9 +187,9 @@ $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 	uui \
 	vbahelper \
 	vcl \
-	wizards \
-	writerperfect \
-    $(call gb_Helper_optional,XMLHELP,xmlhelp) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,wizards) \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,writerperfect) \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,XMLHELP,xmlhelp)) \
 	xmloff \
 	xmlreader \
 	xmlscript \

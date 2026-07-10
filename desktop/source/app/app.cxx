@@ -1639,7 +1639,7 @@ int Desktop::Main()
         recordTime(startT, "SetSplashScreenProgress(100): time = ");
 
         // FIXME: move this somewhere sensible.
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
         CheckOpenCLCompute(xDesktop);
 #endif
 

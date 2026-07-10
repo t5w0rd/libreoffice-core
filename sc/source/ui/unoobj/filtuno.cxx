@@ -18,6 +18,7 @@
  */
 
 #include <com/sun/star/ui/dialogs/ExecutableDialogResults.hpp>
+#include <config_features.h>
 #include <tools/stream.hxx>
 #include <tools/urlobj.hxx>
 #include <vcl/svapp.hxx>
@@ -25,7 +26,9 @@
 #include <uno/current_context.hxx>
 #include <unotools/filteroptions_settings.hxx>
 #include <unotools/ucbstreamhelper.hxx>
+#if HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
 #include <connectivity/dbtools.hxx>
+#endif
 #include <osl/diagnose.h>
 
 #include <filtuno.hxx>
@@ -49,7 +52,9 @@
 
 using namespace com::sun::star;
 using namespace com::sun::star::uno;
+#if HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
 using namespace connectivity::dbase;
+#endif
 
 constexpr OUString SCFILTEROPTIONSOBJ_SERVICE = u"com.sun.star.ui.dialogs.FilterOptionsDialog"_ustr;
 constexpr OUStringLiteral SCFILTEROPTIONSOBJ_IMPLNAME = u"com.sun.star.comp.Calc.FilterOptionsDialog";
@@ -77,10 +82,14 @@ namespace
 
     charsetSource load_CharSet(rtl_TextEncoding &nCharSet, bool bExport, SvStream* dbf_Stream)
     {
+#if HAVE_FEATURE_DBCONNECTIVITY && !defined(SOFFICE_LITE_RUNTIME)
         if (dbf_Stream && dbfReadCharset(nCharSet, dbf_Stream))
         {
             return charsetSource::charset_from_file;
         }
+#else
+        (void) dbf_Stream;
+#endif
 
         Sequence<Any> aValues;
         const Any *pProperties;

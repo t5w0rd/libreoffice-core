@@ -10,14 +10,16 @@
 #include <config_feature_opencl.h>
 
 #include <formulagroup.hxx>
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #include <formulagroupcl.hxx>
+#endif
 #include <document.hxx>
 #include <formulacell.hxx>
 #include <interpre.hxx>
 #include <globalnames.hxx>
 
 #include <officecfg/Office/Common.hxx>
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opencl/platforminfo.hxx>
 #endif
 #include <sal/log.hxx>
@@ -27,7 +29,7 @@
 #include <unordered_map>
 #include <vector>
 
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #  include <opencl/openclwrapper.hxx>
 #endif
 
@@ -150,7 +152,7 @@ FormulaGroupInterpreter *FormulaGroupInterpreter::getStatic()
 {
     if ( !msInstance )
     {
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
         if (ScCalcConfig::isOpenCLEnabled())
         {
             const ScCalcConfig& rConfig = ScInterpreter::GetGlobalConfig();
@@ -169,7 +171,7 @@ FormulaGroupInterpreter *FormulaGroupInterpreter::getStatic()
     return msInstance;
 }
 
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 void FormulaGroupInterpreter::fillOpenCLInfo(std::vector<OpenCLPlatformInfo>& rPlatforms)
 {
     const std::vector<OpenCLPlatformInfo>& rPlatformsFromWrapper =

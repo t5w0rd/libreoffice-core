@@ -36,6 +36,7 @@ $(eval $(call gb_Library_set_include,svt,\
 
 $(eval $(call gb_Library_add_defs,svt,\
     -DSVT_DLLIMPLEMENTATION \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
 ))
 
 $(eval $(call gb_Library_use_libraries,svt,\
@@ -162,7 +163,7 @@ $(eval $(call gb_Library_add_exception_objects,svt,\
     svtools/source/uno/wizard/unowizard \
     svtools/source/uno/wizard/wizardpagecontroller \
     svtools/source/uno/wizard/wizardshell \
-    svtools/source/uitest/uiobject \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,svtools/source/uitest/uiobject) \
 ))
 
 ifeq ($(OS),WNT)

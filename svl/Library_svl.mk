@@ -21,8 +21,9 @@ $(eval $(call gb_Library_Library,svl))
 
 $(eval $(call gb_Library_use_externals,svl,\
     boost_headers \
-    $(if $(filter LINUX MACOSX ANDROID iOS %BSD SOLARIS HAIKU,$(OS)), \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(if $(filter LINUX MACOSX ANDROID iOS %BSD SOLARIS HAIKU,$(OS)), \
         curl) \
+    ) \
     fast_float \
     icu_headers \
     icui18n \
@@ -49,13 +50,16 @@ $(eval $(call gb_Library_use_sdk_api,svl))
 
 $(eval $(call gb_Library_add_defs,svl,\
     -DSVL_DLLIMPLEMENTATION \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
 ))
 
 ifeq ($(TLS),NSS)
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 $(eval $(call gb_Library_use_externals,svl,\
        plc4 \
        nss3 \
 ))
+endif
 else
 ifeq ($(TLS),OPENSSL)
 $(eval $(call gb_Library_use_externals,svl,\
@@ -99,11 +103,13 @@ $(eval $(call gb_Library_use_system_win32_libs,svl,\
     shlwapi \
 ))
 
+ifneq ($(SOFFICE_LITE_RUNTIME),TRUE)
 ifneq (,$(filter CRYPTO_NSS,$(BUILD_TYPE)))
 $(eval $(call gb_Library_use_externals,svl,\
     nss3 \
     plc4 \
 ))
+endif
 endif
 
 $(eval $(call gb_Library_add_exception_objects,svl,\

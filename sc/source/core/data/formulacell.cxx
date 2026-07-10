@@ -71,7 +71,7 @@
 #include <formulalogger.hxx>
 #include <com/sun/star/sheet/FormulaLanguage.hpp>
 
-#if HAVE_FEATURE_OPENCL
+#if HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opencl/openclwrapper.hxx>
 #endif
 
@@ -5484,7 +5484,7 @@ bool ScFormulaCell::InterpretFormulaGroupOpenCL(sc::FormulaLogger::GroupScope& a
 
     int nMaxGroupLength = INT_MAX;
 
-#if defined(_WIN32) && HAVE_FEATURE_OPENCL
+#if defined(_WIN32) && HAVE_FEATURE_OPENCL && !defined(SOFFICE_LITE_RUNTIME)
     // Heuristic: Certain old low-end OpenCL implementations don't
     // work for us with too large group lengths. 1000 was determined
     // empirically to be a good compromise.

@@ -52,7 +52,9 @@
 #include <vcl/settings.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/window.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <vcl/uitest/uiobject.hxx>
+#endif
 
 void WeldEditView::SetText(const OUString& rStr) { GetEditEngine()->SetText(rStr); }
 
@@ -1717,6 +1719,7 @@ void WeldEditView::EditViewSelectionChange()
 
 namespace
 {
+#ifndef SOFFICE_LITE_RUNTIME
 class WeldEditViewUIObject final : public DrawingAreaUIObject
 {
 private:
@@ -1744,8 +1747,16 @@ public:
 private:
     virtual OUString get_name() const override { return u"WeldEditViewUIObject"_ustr; }
 };
+#endif
 }
 
-FactoryFunction WeldEditView::GetUITestFactory() const { return WeldEditViewUIObject::create; }
+FactoryFunction WeldEditView::GetUITestFactory() const
+{
+#ifdef SOFFICE_LITE_RUNTIME
+    return nullptr;
+#else
+    return WeldEditViewUIObject::create;
+#endif
+}
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

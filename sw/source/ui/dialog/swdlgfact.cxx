@@ -21,6 +21,12 @@
 #include <config_fuzzers.h>
 #include <config_wasm_strip.h>
 
+#if HAVE_FEATURE_DBCONNECTIVITY && !ENABLE_FUZZERS && !defined(SOFFICE_LITE_RUNTIME)
+#define SWUI_ENABLE_DBCONNECTIVITY_UI 1
+#else
+#define SWUI_ENABLE_DBCONNECTIVITY_UI 0
+#endif
+
 #include "swdlgfact.hxx"
 #include <svl/style.hxx>
 #include <vcl/abstdlgimpl.hxx>
@@ -32,7 +38,9 @@
 #include <ascfldlg.hxx>
 #include <bookmark.hxx>
 #include <break.hxx>
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 #include <changedb.hxx>
+#endif
 #include <chrdlg.hxx>
 #include <colwd.hxx>
 #include <contentcontroldlg.hxx>
@@ -40,7 +48,9 @@
 #include <pagenumberdlg.hxx>
 #include <convert.hxx>
 #include <cption.hxx>
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 #include <dbinsdlg.hxx>
+#endif
 #include <docfnote.hxx>
 #include <docstdlg.hxx>
 #include <DateFormFieldDialog.hxx>
@@ -72,7 +82,9 @@
 #include <javaedit.hxx>
 #include <linenum.hxx>
 #include <titlepage.hxx>
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 #include <mailmrge.hxx>
+#endif
 #include <mergetbl.hxx>
 #include <multmrk.hxx>
 #include <num.hxx>
@@ -86,10 +98,14 @@
 #include <optpage.hxx>
 #include <swuiidxmrk.hxx>
 #include <svx/dialogs.hrc>
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 #include <mailmergewizard.hxx>
+#endif
 #include <mailconfigpage.hxx>
 #include <uiborder.hxx>
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 #include <mmresultdialogs.hxx>
+#endif
 #include <formatlinebreak.hxx>
 #include <copyfielddlg.hxx>
 #include <SwGridTabPage.hxx>
@@ -307,6 +323,7 @@ std::shared_ptr<AbstractSwBreakDlg> SwAbstractDialogFactory_Impl::CreateSwBreakD
 
 namespace
 {
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 class AbstractChangeDbDialog_Impl
     : public AbstractDialogImpl_NoSync<AbstractChangeDbDialog, SwChangeDBDlg>
 {
@@ -314,11 +331,12 @@ public:
     using AbstractDialogImpl_NoSync::AbstractDialogImpl_NoSync;
     virtual void UpdateFields() override { m_pDlg->UpdateFields(); }
 };
+#endif
 }
 
 VclPtr<AbstractChangeDbDialog> SwAbstractDialogFactory_Impl::CreateSwChangeDBDlg(SwView& rVw)
 {
-#if HAVE_FEATURE_DBCONNECTIVITY && !ENABLE_FUZZERS
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
     return VclPtr<AbstractChangeDbDialog_Impl>::Create(rVw);
 #else
     (void) rVw;
@@ -381,7 +399,7 @@ VclPtr<VclAbstractDialog> SwAbstractDialogFactory_Impl::CreateSwCaptionDialog(we
     return VclPtr<AbstractGenericDialog_Impl<SwCaptionDialog>>::Create(pParent, rV);
 }
 
-#if HAVE_FEATURE_DBCONNECTIVITY && !ENABLE_FUZZERS
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 namespace
 {
 class AbstractSwInsertDBColAutoPilot_Impl
@@ -405,7 +423,7 @@ VclPtr<AbstractSwInsertDBColAutoPilot> SwAbstractDialogFactory_Impl::CreateSwIns
         uno::Reference<sdbcx::XColumnsSupplier> xColSupp,
         const SwDBData& rData)
 {
-#if HAVE_FEATURE_DBCONNECTIVITY && !ENABLE_FUZZERS
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
     return VclPtr<AbstractSwInsertDBColAutoPilot_Impl>::Create(rView, rxSource, xColSupp, rData);
 #else
     (void) rView;
@@ -897,6 +915,7 @@ VclPtr<AbstractJavaEditDialog> SwAbstractDialogFactory_Impl::CreateJavaEditDialo
 
 namespace
 {
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 class AbstractMailMergeDlg_Impl
     : public vcl::AbstractDialogImpl_Sync<AbstractMailMergeDlg, SwMailMergeDlg>
 {
@@ -922,6 +941,7 @@ public:
     OUString GetPasswordColumnName() const override { return m_pDlg->GetPasswordColumnName(); }
     OUString GetTargetURL() const override { return m_pDlg->GetTargetURL(); }
 };
+#endif
 }
 
 VclPtr<AbstractMailMergeDlg> SwAbstractDialogFactory_Impl::CreateMailMergeDlg(
@@ -931,11 +951,22 @@ VclPtr<AbstractMailMergeDlg> SwAbstractDialogFactory_Impl::CreateMailMergeDlg(
                                                 sal_Int32 nCommandType,
                                                 const uno::Reference< sdbc::XConnection>& xConnection )
 {
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
     return VclPtr<AbstractMailMergeDlg_Impl>::Create(pParent, rSh, rSourceName, rTableName, nCommandType, xConnection, nullptr);
+#else
+    (void) pParent;
+    (void) rSh;
+    (void) rSourceName;
+    (void) rTableName;
+    (void) nCommandType;
+    (void) xConnection;
+    return nullptr;
+#endif
 }
 
 namespace
 {
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 class AbstractMailMergeCreateFromDlg_Impl
     : public vcl::AbstractDialogImpl_Sync<AbstractMailMergeCreateFromDlg, SwMailMergeCreateFromDlg>
 {
@@ -943,15 +974,22 @@ public:
     using AbstractDialogImpl_BASE::AbstractDialogImpl_BASE;
     bool IsThisDocument() const override { return m_pDlg->IsThisDocument(); }
 };
+#endif
 }
 
 VclPtr<AbstractMailMergeCreateFromDlg> SwAbstractDialogFactory_Impl::CreateMailMergeCreateFromDlg(weld::Window* pParent)
 {
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
     return VclPtr<AbstractMailMergeCreateFromDlg_Impl>::Create(pParent);
+#else
+    (void) pParent;
+    return nullptr;
+#endif
 }
 
 namespace
 {
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 class AbstractMailMergeFieldConnectionsDlg_Impl
     : public vcl::AbstractDialogImpl_Sync<AbstractMailMergeFieldConnectionsDlg,
                                           SwMailMergeFieldConnectionsDlg>
@@ -960,11 +998,17 @@ public:
     using AbstractDialogImpl_BASE::AbstractDialogImpl_BASE;
     bool IsUseExistingConnections() const override { return m_pDlg->IsUseExistingConnections(); }
 };
+#endif
 }
 
 VclPtr<AbstractMailMergeFieldConnectionsDlg> SwAbstractDialogFactory_Impl::CreateMailMergeFieldConnectionsDlg(weld::Window* pParent)
 {
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
     return VclPtr<AbstractMailMergeFieldConnectionsDlg_Impl>::Create(pParent);
+#else
+    (void) pParent;
+    return nullptr;
+#endif
 }
 
 VclPtr<VclAbstractDialog> SwAbstractDialogFactory_Impl::CreateMultiTOXMarkDlg(weld::Window* pParent, SwTOXMgr &rTOXMgr)
@@ -1141,6 +1185,7 @@ VclPtr<VclAbstractDialog> SwAbstractDialogFactory_Impl::CreateIndexMarkModalDlg(
 
 namespace
 {
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
 class AbstractMailMergeWizard_Impl
     : public vcl::AbstractDialogImpl_Async<AbstractMailMergeWizard, SwMailMergeWizard>
 {
@@ -1160,12 +1205,13 @@ bool AbstractMailMergeWizard_Impl::StartExecuteAsync(AsyncContext& rCtx)
     rCtx.mxOwner.reset();
     return AbstractDialogImpl_BASE::StartExecuteAsync(rCtx);
 }
+#endif
 }
 
 VclPtr<AbstractMailMergeWizard> SwAbstractDialogFactory_Impl::CreateMailMergeWizard(
                                     SwView& rView, std::shared_ptr<SwMailMergeConfigItem>& rConfigItem)
 {
-#if HAVE_FEATURE_DBCONNECTIVITY && !ENABLE_FUZZERS
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
     return VclPtr<AbstractMailMergeWizard_Impl>::Create(rView, rConfigItem);
 #else
     (void) rView;
@@ -1247,7 +1293,7 @@ CreateTabPage SwAbstractDialogFactory_Impl::GetTabPageCreatorFunc( sal_uInt16 nI
 
 void SwAbstractDialogFactory_Impl::ExecuteMMResultSaveDialog(weld::Window* pParent)
 {
-#if HAVE_FEATURE_DBCONNECTIVITY && !ENABLE_FUZZERS
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
     SwMMResultSaveDialog aDialog(pParent);
     aDialog.run();
 #else
@@ -1257,7 +1303,7 @@ void SwAbstractDialogFactory_Impl::ExecuteMMResultSaveDialog(weld::Window* pPare
 
 void SwAbstractDialogFactory_Impl::ExecuteMMResultPrintDialog(weld::Window* pParent)
 {
-#if HAVE_FEATURE_DBCONNECTIVITY && !ENABLE_FUZZERS
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
     SwMMResultPrintDialog aDialog(pParent);
     aDialog.run();
 #else
@@ -1267,7 +1313,7 @@ void SwAbstractDialogFactory_Impl::ExecuteMMResultPrintDialog(weld::Window* pPar
 
 void SwAbstractDialogFactory_Impl::ExecuteMMResultEmailDialog(weld::Window* pParent)
 {
-#if HAVE_FEATURE_DBCONNECTIVITY && !ENABLE_FUZZERS
+#if SWUI_ENABLE_DBCONNECTIVITY_UI
     SwMMResultEmailDialog aDialog(pParent);
     aDialog.run();
 #else

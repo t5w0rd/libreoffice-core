@@ -21,8 +21,24 @@
 #include <utility>
 #include <view/SlideSorterView.hxx>
 #include <osl/diagnose.h>
+#ifdef SOFFICE_LITE_RUNTIME
+#include <chrono>
+#endif
 
 namespace sd::slidesorter::controller {
+
+#ifdef SOFFICE_LITE_RUNTIME
+namespace {
+
+double getElapsedTime()
+{
+    using Clock = std::chrono::steady_clock;
+    static const auto aStartTime = Clock::now();
+    return std::chrono::duration<double>(Clock::now() - aStartTime).count();
+}
+
+}
+#endif
 
 /** Handle one animation function by using a timer for frequent calls to
     the animations operator().
@@ -108,7 +124,11 @@ Animator::AnimationId Animator::AddAnimation (
             rAnimation,
             0,
             300 / 1000.0,
+#ifndef SOFFICE_LITE_RUNTIME
             maElapsedTime.getElapsedTime(),
+#else
+            getElapsedTime(),
+#endif
             ++mnNextAnimationId,
             rFinishFunctor);
     maAnimations.push_back(pAnimation);
@@ -210,7 +230,13 @@ IMPL_LINK_NOARG(Animator, TimeoutHandler, Timer *, void)
     if (mbIsDisposed)
         return;
 
-    if (ProcessAnimations(maElapsedTime.getElapsedTime()))
+    if (ProcessAnimations(
+#ifndef SOFFICE_LITE_RUNTIME
+            maElapsedTime.getElapsedTime()
+#else
+            getElapsedTime()
+#endif
+            ))
         CleanUpAnimationList();
 
     // Unlock the draw lock.  This should lead to a repaint.

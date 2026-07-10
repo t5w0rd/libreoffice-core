@@ -52,7 +52,9 @@
 #include <cuitbxform.hxx>
 #include <optdict.hxx>
 #include <multipat.hxx>
+#if !defined(SOFFICE_LITE_RUNTIME)
 #include <cuifmsearch.hxx>
+#endif
 #include <cuigrfflt.hxx>
 #include <cuitabarea.hxx>
 #include <cuitabline.hxx>
@@ -844,6 +846,7 @@ VclPtr<AbstractSvxMultiPathDialog> AbstractDialogFactory_Impl::CreateSvxPathSele
 
 namespace
 {
+#if !defined(SOFFICE_LITE_RUNTIME)
 class AbstractFmSearchDialog_Impl final
     : public vcl::AbstractDialogImpl_Sync<AbstractFmSearchDialog, FmSearchDialog>
 {
@@ -859,6 +862,7 @@ public:
     }
     void SetActiveField(const OUString& strField) override { m_pDlg->SetActiveField(strField); }
 };
+#endif
 }
 
 VclPtr<AbstractFmSearchDialog> AbstractDialogFactory_Impl::CreateFmSearchDialog(weld::Window* pParent,
@@ -867,7 +871,16 @@ VclPtr<AbstractFmSearchDialog> AbstractDialogFactory_Impl::CreateFmSearchDialog(
                                                         sal_Int16 nInitialContext,
                                                         const Link<FmSearchContext&,sal_uInt32>& lnkContextSupplier)
 {
+#if defined(SOFFICE_LITE_RUNTIME)
+    (void)pParent;
+    (void)strInitialText;
+    (void)_rContexts;
+    (void)nInitialContext;
+    (void)lnkContextSupplier;
+    return nullptr;
+#else
     return VclPtr<AbstractFmSearchDialog_Impl>::Create(pParent, strInitialText, _rContexts, nInitialContext, lnkContextSupplier);
+#endif
 }
 
 namespace

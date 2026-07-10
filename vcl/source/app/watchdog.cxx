@@ -16,7 +16,9 @@
 #include <rtl/string.hxx>
 #include <sal/log.hxx>
 #include <comphelper/debuggerinfo.hxx>
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
 #include <opengl/zone.hxx>
+#endif
 #include <skia/zone.hxx>
 
 #include <stdlib.h>
@@ -108,7 +110,7 @@ void WatchdogThread::execute()
     TimeValue aQuarterSecond(0, 1000 * 1000 * 1000 * 0.25);
     do
     {
-#if HAVE_FEATURE_OPENGL
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
         WatchdogHelper<OpenGLZone>::setLastEnters();
 #endif
 #if HAVE_FEATURE_SKIA
@@ -126,7 +128,7 @@ void WatchdogThread::execute()
             continue;
 #endif
 
-#if HAVE_FEATURE_OPENGL
+#if HAVE_FEATURE_OPENGL && !defined(SOFFICE_LITE_RUNTIME)
         WatchdogHelper<OpenGLZone>::check();
 #endif
 #if HAVE_FEATURE_SKIA

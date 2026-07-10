@@ -10,12 +10,15 @@
 $(eval $(call gb_Module_Module,desktop))
 
 $(eval $(call gb_Module_add_targets,desktop,\
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),, \
     CustomTarget_desktop_unopackages_install \
     GeneratedPackage_desktop_unopackages_install \
     Library_deployment \
     Library_deploymentgui \
+    UIConfig_deployment \
+    ) \
     Library_deploymentmisc \
-    Library_offacc \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,Library_offacc) \
     Library_sofficeapp \
     $(if $(ENABLE_BREAKPAD), \
         Library_crashreport \
@@ -23,7 +26,6 @@ $(eval $(call gb_Module_add_targets,desktop,\
     $(if $(or $(DISABLE_GUI),$(ENABLE_WASM_STRIP_SPLASH)),,Library_spl) \
     Package_branding \
     $(if $(CUSTOM_BRAND_DIR),Package_branding_custom) \
-    UIConfig_deployment \
 ))
 
 $(eval $(call gb_Module_add_l10n_targets,desktop,\
@@ -33,6 +35,7 @@ $(eval $(call gb_Module_add_l10n_targets,desktop,\
 ifneq (,$(filter DESKTOP,$(BUILD_TYPE)))
 $(eval $(call gb_Module_add_targets,desktop,\
     Executable_soffice_bin \
+    Executable_soffice_lite \
     $(call gb_CondExeUnopkg,Executable_unopkg_bin) \
     $(if $(ENABLE_BREAKPAD),Executable_minidump_upload) \
     Library_migrationoo2 \

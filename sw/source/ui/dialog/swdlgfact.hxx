@@ -27,7 +27,9 @@
 #include <contentcontrollistitemdlg.hxx>
 #include <convert.hxx>
 #include <DateFormFieldDialog.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <dbinsdlg.hxx>
+#endif
 #include <DropDownFieldDialog.hxx>
 #include <DropDownFormFieldDialog.hxx>
 #include <fldtdlg.hxx>
@@ -36,8 +38,10 @@
 #include <insfnote.hxx>
 #include <javaedit.hxx>
 #include <label.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <mailmergewizard.hxx>
 #include <mailmrge.hxx>
+#endif
 #include <mergetbl.hxx>
 #include <multmrk.hxx>
 #include <regionsw.hxx>
@@ -55,7 +59,9 @@
 #include <optional>
 #include <o3tl/deleter.hxx>
 #include <pagenumberdlg.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <changedb.hxx>
+#endif
 #include <copyfielddlg.hxx>
 
 //AbstractDialogFactory_Impl implementations

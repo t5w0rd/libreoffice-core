@@ -20,7 +20,9 @@
 #pragma once
 
 #include <view/SlideSorterView.hxx>
+#ifndef SOFFICE_LITE_RUNTIME
 #include <canvas/elapsedtime.hxx>
+#endif
 #include <vcl/idle.hxx>
 #include <sal/types.h>
 #include <o3tl/deleter.hxx>
@@ -93,7 +95,9 @@ private:
     class Animation;
     typedef ::std::vector<std::shared_ptr<Animation> > AnimationList;
     AnimationList maAnimations;
+#ifndef SOFFICE_LITE_RUNTIME
     ::canvastools::ElapsedTime maElapsedTime;
+#endif
 
     std::unique_ptr<view::SlideSorterView::DrawLock, o3tl::default_delete<view::SlideSorterView::DrawLock>> mpDrawLock;
 

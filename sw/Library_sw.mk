@@ -48,6 +48,7 @@ $(eval $(call gb_Library_use_api,sw,\
 $(eval $(call gb_Library_add_defs,sw,\
     -DSW_DLLIMPLEMENTATION \
 	-DSWUI_DLL_NAME=\"$(call gb_Library_get_runtime_filename,$(call gb_Library__get_name,swui))\" \
+	$(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),-DSOFFICE_LITE_RUNTIME) \
 ))
 
 $(eval $(call gb_Library_use_system_win32_libs,sw,\
@@ -60,8 +61,9 @@ $(eval $(call gb_Library_use_libraries,sw,\
     comphelper \
     cppu \
     cppuhelper \
-    $(call gb_Helper_optional,DBCONNECTIVITY, \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,$(call gb_Helper_optional,DBCONNECTIVITY, \
         dbtools) \
+    ) \
     docmodel \
     drawinglayercore \
     drawinglayer \
@@ -82,7 +84,7 @@ $(eval $(call gb_Library_use_libraries,sw,\
     svt \
     svx \
     svxcore \
-    textconversiondlgs \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,textconversiondlgs) \
     tk \
     tl \
     ucbhelper \
@@ -756,7 +758,7 @@ $(eval $(call gb_Library_add_exception_objects,sw,\
     sw/source/uibase/table/chartins \
     sw/source/uibase/table/swtablerep \
     sw/source/uibase/table/tablemgr \
-    sw/source/uibase/uitest/uiobject \
+    $(if $(filter TRUE,$(SOFFICE_LITE_RUNTIME)),,sw/source/uibase/uitest/uiobject) \
     sw/source/uibase/uiview/formatclipboard \
     sw/source/uibase/uiview/pview \
     sw/source/uibase/uiview/scroll \

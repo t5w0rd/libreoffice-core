@@ -19,15 +19,24 @@
 
 #include <dbcharsethelper.hxx>
 
+#if !defined(SOFFICE_LITE_RUNTIME)
 #include <connectivity/dbcharset.hxx>
 
 using namespace ::dbtools;
+#endif
 
 namespace svxform::charset_helper
 {
 
     sal_Int32 getSupportedTextEncodings( ::std::vector< rtl_TextEncoding >& _rEncs )
     {
+#if defined(SOFFICE_LITE_RUNTIME)
+        _rEncs.clear();
+        _rEncs.push_back(RTL_TEXTENCODING_UTF8);
+        _rEncs.push_back(RTL_TEXTENCODING_MS_1252);
+        _rEncs.push_back(RTL_TEXTENCODING_ISO_8859_1);
+        return _rEncs.size();
+#else
         OCharsetMap aCharsetInfo;
         _rEncs.clear();
 
@@ -40,6 +49,7 @@ namespace svxform::charset_helper
         }
 
         return _rEncs.size();
+#endif
     }
 
 }
